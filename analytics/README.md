@@ -17,7 +17,7 @@ python -m unittest discover -s analytics
 python analytics/build.py /path/to/gaokao-national-20261216.jsonl.gz --out report
 ```
 
-打开 report/index.html 即可交互。report/quality.md 为自动生成的地区复核清单。省略 --out 会更新仓库 docs 中的这两个文件。指定 --fail-on-alert 时，存在触发阈值的地区会在生成后返回退出码 2，供任务调度器捕获。脚本本身不会定时运行、联网或推送消息。
+打开 report/index.html 即可交互。report/quality.md 为自动生成的地区复核清单。使用 `--out docs --split` 生成按地区加载的网页版，需通过 HTTP 访问。默认生成的单文件版可以直接双击打开。指定 --fail-on-alert 时，存在触发阈值的地区会在生成后返回退出码 2，供任务调度器捕获。脚本本身不会定时运行、联网或推送消息。
 
 ## 数据范围
 

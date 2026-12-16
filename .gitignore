@@ -33,3 +33,5 @@ frontend/public/customer-service/
 *.wav
 __pycache__/
 !analytics/metrics.sql
+!docs/demo.mp4
+/report/

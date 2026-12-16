@@ -17,12 +17,12 @@ section,.cards>div,details{border-radius:14px;padding:20px 23px;background:white
 @media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}header,.row{flex-wrap:wrap}.cards b{font-size:26px}main{padding:16px 12px}.cards,.panels{gap:10px}section,.cards>div{padding:14px}nav a{margin:0 15px 0 0}.tools{gap:7px}h1{font-size:23px}.tools select,.tools button,input{padding:7px 9px}.bar{font-size:13px}}
 @media print{nav,.tools,button,#pager{display:none}body{background:white}section,.cards{break-inside:avoid}main{padding:0}.cards>div:first-child *{color:black!important}}
 </style></head><body>
-<nav><strong>涨学分　/　招生数据观察</strong><div><a href="https://github.com/xueyuxin8888/gaokao-volunteer">项目源码 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/releases/tag/portfolio-v1">演示视频 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/blob/main/docs/national-data.md">数据说明 ↗</a></div></nav>
+<nav><strong>涨学分　/　招生数据观察</strong><div><a href="https://github.com/xueyuxin8888/gaokao-volunteer">项目源码 ↗</a><a href="https://xueyuxin8888.github.io/gaokao-volunteer/demo.mp4">演示视频 ↗</a><a href="https://xueyuxin8888.github.io/gaokao-volunteer/portfolio.pdf">一页介绍 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/blob/main/docs/national-data.md">数据说明 ↗</a></div></nav>
 <main>
 <header><div><h1 id="title">2026 年招生计划</h1><div class="sub">26 个地区 · 773,208 条计划记录　 /　数据快照 2026-12-16</div></div>
 <div class="tools"><label>报考地区<select id="region"></select></label><label>复核阈值<select id="threshold"><option>5%</option><option>10%</option><option selected>20%</option><option>30%</option><option>50%</option></select></label>
 <button onclick="window.print()">打印</button><button class="green" id="export">导出明细 CSV</button></div></header>
-<div class="cards" id="cards"></div>
+<div id="progress" role="status"></div><div class="cards" id="cards"></div>
 <div class="panels">
 <section><div class="row"><h2 id="rank">计划人数前八</h2><div class="tools"><button id="school">院校</button><button id="major">专业</button></div></div>
 <p class="sub">按已知计划人数汇总 · 单位为人</p><div id="bars" class="bars"></div></section>
@@ -79,7 +79,33 @@ function page(){
 }
 function reset(){flagged=false;$('search').value='';$('sort').value='2';render()}
 $('school').onclick=()=>{schools=true;reset()};$('major').onclick=()=>{schools=false;reset()};
-$('region').onchange=reset;$('threshold').onchange=$('sort').onchange=$('search').oninput=render;
+let shown=area();
+$('region').onchange=async()=>{
+ const chosen=area();
+ if(typeof data[chosen]==='string'){
+  const controls=[...document.querySelectorAll('button,select,input')];
+  controls.forEach(el=>el.disabled=true);
+  $('progress').textContent='正在加载'+chosen+'的明细…';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),35000);
+  try{
+   const res=await fetch(data[chosen],{signal:controller.signal});
+   if(!res.ok)throw Error();
+   const details=await res.json();
+   if(!details.universities||!details.subjects)throw Error();
+   data[chosen]=details;
+  }catch{
+   $('region').value=shown;
+   $('progress').textContent='未能加载'+chosen+'，仍显示'+shown+'。请重试，或从项目源码首页下载离线版。';
+  }finally{
+   clearTimeout(timer);
+   controls.forEach(el=>el.disabled=false);
+  }
+  if(area()!==chosen){page();return}
+ }
+ $('progress').textContent='';shown=chosen;reset()
+};
+$('threshold').onchange=$('sort').onchange=$('search').oninput=render;
 $('prev').onclick=()=>{current--;page()};$('next').onclick=()=>{current++;page()};
 $('filter').onclick=()=>{flagged=!flagged;render()};
 $('export').onclick=()=>{

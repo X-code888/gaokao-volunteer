@@ -75,9 +75,20 @@ def summarize(rows):
     return result
 
 
-def publish(data, out):
+def publish(data, out, split=False):
     out.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    payload = data
+    if split:
+        payload = {}
+        (out / 'regions').mkdir(exist_ok=True)
+        for i, (province, values) in enumerate(data.items()):
+            if province == '江苏':
+                payload[province] = values
+                continue
+            filename = f'regions/area-{i:02d}.json'
+            payload[province] = filename
+            (out / filename).write_text(json.dumps(values, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     template = (HERE / 'dashboard.html').read_text('utf-8')
     (out / 'index.html').write_text(template.replace('/*DATA*/{}',raw), encoding='utf-8', newline='\n')
     lines = ['# 2026 年招生计划数据质量报告', '',
@@ -99,12 +110,13 @@ def publish(data, out):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('archive',type=Path)
-    cli.add_argument('--out',type=Path,default=ROOT/'docs')
+    cli.add_argument('--out',type=Path,default=ROOT/'report')
+    cli.add_argument('--split',action='store_true',help='按地区拆分数据，用于静态网站')
     cli.add_argument('--fail-on-alert',action='store_true')
     args = cli.parse_args()
     data = summarize(read_rows(args.archive))
     if len(data)!=26 or sum(x['n'] for x in data.values())!=773208:
         raise ValueError('覆盖范围异常')
-    alerts = publish(data,args.out)
+    alerts = publish(data,args.out,args.split)
     if args.fail_on_alert and alerts:
         raise SystemExit(2)
