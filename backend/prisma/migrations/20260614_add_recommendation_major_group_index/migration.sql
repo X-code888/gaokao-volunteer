@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS `recommendation_major_group_index` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `optionHash` CHAR(64) NOT NULL,
+    `province` VARCHAR(20) NOT NULL,
+    `admissionCategory` VARCHAR(20) NOT NULL DEFAULT '普通类',
+    `subjectType` VARCHAR(20) NOT NULL,
+    `applicationLevel` VARCHAR(20) NOT NULL,
+    `collegeName` VARCHAR(100) NOT NULL,
+    `majorGroup` VARCHAR(50) NOT NULL,
+    `groupDisplayName` VARCHAR(120) NULL,
+    `avgRank` INTEGER NOT NULL,
+    `avgScore` INTEGER NULL,
+    `strictestRank` INTEGER NULL,
+    `yearData` LONGTEXT NULL,
+    `yearCount` INTEGER NOT NULL,
+    `latestYear` SMALLINT NOT NULL,
+    `majorList` LONGTEXT NULL,
+    `majorCount` INTEGER NOT NULL DEFAULT 0,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE INDEX `recommendation_major_group_index_optionHash_key`(`optionHash`),
+    INDEX `recommendation_mg_lookup_idx`(`province`, `admissionCategory`, `subjectType`, `applicationLevel`, `avgRank`),
+    INDEX `recommendation_mg_latest_year_idx`(`province`, `admissionCategory`, `subjectType`, `applicationLevel`, `latestYear`),
+    INDEX `recommendation_mg_group_idx`(`province`, `subjectType`, `collegeName`, `majorGroup`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `recommendation_major_group_index_coverage` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `province` VARCHAR(20) NOT NULL,
+    `admissionCategory` VARCHAR(20) NOT NULL DEFAULT '普通类',
+    `subjectType` VARCHAR(20) NOT NULL,
+    `applicationLevel` VARCHAR(20) NOT NULL,
+    `sourceRows` INTEGER NOT NULL DEFAULT 0,
+    `indexedRows` INTEGER NOT NULL DEFAULT 0,
+    `rebuiltAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE INDEX `recommendation_mg_coverage_track_key`(`province`, `admissionCategory`, `subjectType`, `applicationLevel`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

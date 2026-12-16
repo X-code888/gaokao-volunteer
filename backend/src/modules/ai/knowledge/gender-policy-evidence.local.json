@@ -1,0 +1,83 @@
+{
+  "version": "gender-policy-evidence-2026-06-15-v1",
+  "purpose": "专家系统运行时使用的本地结构化性别/招生合规证据；专家不依赖联网。",
+  "facts": [
+    {
+      "id": "admission-no-general-gender-ratio-2025",
+      "sourceName": "2025年普通高等学校招生工作规定",
+      "sourceType": "official-policy",
+      "issuer": "教育部/阳光高考",
+      "localSummary": "除军事、国防、公共安全等部分特殊院校（专业）外，高校不得规定男女生录取比例；除国家规定情形外，高校不得作其他限制。",
+      "promptUse": "普通专业不得因考生性别过滤、降权、提高录取标准或设置男女比例。只有官方特殊院校专业限制可作为硬规则。",
+      "grade": "A-硬规则",
+      "appliesTo": ["普通高校招生", "性别比例", "特殊院校专业"],
+      "auditUrl": "https://gaokao.chsi.com.cn/gkxx/zcdh/202502/20250219/2293352757-9.html"
+    },
+    {
+      "id": "women-rights-admission-employment-boundary",
+      "sourceName": "中华人民共和国妇女权益保障法",
+      "sourceType": "law",
+      "issuer": "全国人大/最高检转载",
+      "localSummary": "学校录取学生时，除国家规定的特殊专业外，不得以性别为由拒绝录取女性或者提高对女性的录取标准；用人单位招聘不得限定男性或者规定男性优先。",
+      "promptUse": "不得把“男生优先/女生慎报/男性优先就业”等经验表述作为推荐硬规则。涉及就业时必须改为能力、兴趣、工作环境和官方资格要求。",
+      "grade": "A-硬规则",
+      "appliesTo": ["招生公平", "就业公平", "性别歧视边界"],
+      "auditUrl": "https://www.spp.gov.cn/spp/fl/202210/t20221030_591251.shtml"
+    },
+    {
+      "id": "physical-exam-guidance-boundary",
+      "sourceName": "普通高等学校招生体检工作指导意见",
+      "sourceType": "official-guidance",
+      "issuer": "教育部/卫生部/中国残联，阳光高考转载",
+      "localSummary": "专业体检、色觉、身体条件限制应依据官方体检指导意见和高校招生章程执行；高校不能随意扩大限制。",
+      "promptUse": "色盲、色弱、身高、体检提示只能作为官方核验项；不得把非官方经验建议升级为硬限制。",
+      "grade": "A-硬规则",
+      "appliesTo": ["体检", "色觉", "身体条件", "专业限制"],
+      "auditUrl": "https://gaokao.chsi.com.cn/gkxx/zcdh/200702/20070228/754576.html"
+    },
+    {
+      "id": "women-stem-policy-support",
+      "sourceName": "中国妇女发展纲要（2021—2030年）",
+      "sourceType": "state-policy",
+      "issuer": "国务院",
+      "localSummary": "国家支持有意愿的女生报考理工类院校，引导女性从事科学和技术相关工作，培养女性科技人才。",
+      "promptUse": "女生报考计算机、电子信息、电气、人工智能、数据科学等理工方向时，不得因性别降权；可给低权重正向解释，但最终仍看兴趣、数理基础、学习强度和职业环境接受度。",
+      "grade": "B-现实趋势",
+      "appliesTo": ["女生理工", "女性科技人才", "STEM"],
+      "auditUrl": "https://www.mee.gov.cn/zcwj/gwywj/202109/t20210927_954260.shtml"
+    },
+    {
+      "id": "male-teacher-structure-demand",
+      "sourceName": "教育部对十三届全国人大一次会议第6487号建议的答复",
+      "sourceType": "official-response",
+      "issuer": "教育部",
+      "localSummary": "教育部材料提到，部分地区曾开展免费小学和幼儿师范男生教育试点，用于优化基础教育教师队伍性别结构。",
+      "promptUse": "男生报考小学教育、学前教育、师范类时，可作为低权重结构性需求提示；必须核验本省是否有公费师范、优师计划或地方专项，不能作为普通招生硬优势。",
+      "grade": "C-经验建议",
+      "appliesTo": ["男生师范", "小学教育", "学前教育", "地方专项"],
+      "auditUrl": "https://www.moe.gov.cn/jyb_xxgk/xxgk_jyta/jyta_jiaoshisi/201901/t20190103_365824.html"
+    },
+    {
+      "id": "nursing-service-demand",
+      "sourceName": "全国护理事业发展规划（2021-2025年）",
+      "sourceType": "official-plan",
+      "issuer": "国家卫生健康委",
+      "localSummary": "护理队伍建设、老年护理、基层护理等护理服务领域有持续发展需求。",
+      "promptUse": "护理类专业可解释行业需求，但必须性别中性；不得写“女生更适合护理”或“男生不适合护理”。重点核验职业兴趣、轮班强度、沟通压力和临床环境接受度。",
+      "grade": "B-现实趋势",
+      "appliesTo": ["护理", "助产", "医疗服务需求"],
+      "auditUrl": "https://www.nhc.gov.cn/yzygj/c100068/202205/5c2dc667011449428655582e19a6c9bd.shtml"
+    },
+    {
+      "id": "female-labor-protection-heavy-work",
+      "sourceName": "女职工劳动保护特别规定/教育部性别平等案例",
+      "sourceType": "regulation-and-case",
+      "issuer": "国务院/教育部相关平台转载",
+      "localSummary": "矿山井下、第四级体力劳动强度等属于女职工禁忌劳动范围；地质、矿业、采矿、航海、轮机等方向需结合培养实习、工作环境和招生章程核验。",
+      "promptUse": "女生报考地矿、采矿、航海、轮机等方向时生成重点核验提示；不能简单排除，除非官方招生章程或计划明确限制。",
+      "grade": "A-硬规则",
+      "appliesTo": ["女生地矿", "采矿", "航海", "轮机", "高强度作业环境"],
+      "auditUrl": "https://www.mee.gov.cn/zcwj/gwywj/202001/t20200114_759336.shtml"
+    }
+  ]
+}

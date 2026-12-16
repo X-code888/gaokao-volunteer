@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS `redeem_codes` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `batchId` VARCHAR(40) NOT NULL,
+  `codeHash` CHAR(64) NOT NULL,
+  `codePreview` VARCHAR(20) NOT NULL,
+  `scope` VARCHAR(40) NOT NULL DEFAULT 'score_profile_ai',
+  `status` VARCHAR(30) NOT NULL DEFAULT 'unused',
+  `generatedByAdminId` INTEGER NULL,
+  `usedByUserId` INTEGER NULL,
+  `usedScoreProfileId` INTEGER NULL,
+  `accessPassId` INTEGER NULL,
+  `note` VARCHAR(300) NULL,
+  `expiresAt` DATETIME(3) NULL,
+  `usedAt` DATETIME(3) NULL,
+  `disabledAt` DATETIME(3) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+  UNIQUE INDEX `redeem_codes_codeHash_key`(`codeHash`),
+  UNIQUE INDEX `redeem_codes_accessPassId_key`(`accessPassId`),
+  INDEX `redeem_codes_batchId_idx`(`batchId`),
+  INDEX `redeem_codes_status_createdAt_idx`(`status`, `createdAt`),
+  INDEX `redeem_codes_usedByUserId_idx`(`usedByUserId`),
+  INDEX `redeem_codes_usedScoreProfileId_idx`(`usedScoreProfileId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

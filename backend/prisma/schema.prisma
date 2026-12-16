@@ -1,0 +1,1219 @@
+// 高考志愿推荐系统 - Prisma Schema
+// 数据库: MySQL
+// 生成时间: 2026-05-31
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// 1. 省份表
+// ============================================
+model Province {
+  id            Int             @id @default(autoincrement())
+  code          String          @unique @db.VarChar(10)   // 省份代码
+  name          String          @db.VarChar(20)           // 省份名称
+  shortName     String?         @db.VarChar(10)           // 简称
+
+  // 高考模式信息
+  examMode      String?         @db.VarChar(50)           // 高考模式: 新高考1/新高考2/传统高考
+  subjectSetup  String?         @db.VarChar(100)          // 科类设置: 3+3/3+1+2/传统文理
+  subjectTypes  Json?           // 科类名称: ["物理类", "历史类"]
+  examRequirements String?      @db.VarChar(200)          // 科目要求
+
+  // 志愿模式
+  volunteerMode String?         @db.VarChar(50)           // 志愿模式: 专业+院校/院校+专业
+  needAdjustment Boolean?       @default(false)           // 是否服从调剂
+
+  // 批次信息
+  undergraduateVolunteers Int?  // 本科批次志愿数量
+  juniorCollegeVolunteers Int?  // 专科批次志愿数量
+
+  // 时间戳
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // 关联
+  colleges              College[]
+  majorScores           MajorAdmissionScore[]
+  collegeScores         CollegeAdmissionScore[]
+  scoreRanks            ScoreRank[]
+  policies              ProvincePolicy[]
+
+  @@index([name])
+  @@map("provinces")
+}
+
+// ============================================
+// 2. 院校表
+// ============================================
+model College {
+  id              Int             @id @default(autoincrement())
+  code            String          @unique @db.VarChar(20)  // 院校代码 (如: 10001)
+  name            String          @db.VarChar(100)         // 院校名称
+  shortName       String?         @db.VarChar(50)          // 简称
+
+  // 地理信息
+  provinceId      Int?
+  province        String?         @db.VarChar(20)          // 所在省份
+  city            String?         @db.VarChar(50)          // 城市
+  address         String?         @db.VarChar(200)         // 详细地址
+  latitude        Decimal?        @db.Decimal(10, 6)       // 纬度
+  longitude       Decimal?        @db.Decimal(10, 6)       // 经度
+
+  // 院校属性
+  type            String?         @db.VarChar(50)          // 类型: 综合/理工/师范...
+  nature          String?         @db.VarChar(20)          // 办学性质: 公办/民办
+  level           String?         @db.VarChar(50)          // 层次: 985/211/双一流/普通本科/高职高专
+
+  // 标签
+  is985           Boolean         @default(false)
+  is211           Boolean         @default(false)
+  isDoubleFirstClass Boolean     @default(false)          // 双一流
+  features        Json?           // 特色标签: ["985", "211", "双一流"]
+
+  // 联系方式
+  website         String?         @db.VarChar(200)         // 官网
+  phone           String?         @db.VarChar(50)          // 联系电话
+
+  // 介绍
+  description     String?         @db.Text                   // 院校介绍
+
+  // 评价数据
+  employmentRate  Decimal?        @db.Decimal(5, 2)       // 就业率
+  postgradRate    Decimal?        @db.Decimal(5, 2)       // 考研率
+  satisfaction    Decimal?        @db.Decimal(2, 1)       // 满意度 (1.0-5.0)
+
+  // 就业流向数据
+  employmentFlow  Json?                                   // 就业流向: {regionFlow, unitType, topEmployers, employerDesc}
+
+  // 排名
+  ranking         Json?                                   // 排名信息: {qs2025, usnews2024, 软科2025}
+  rankScore       Int?            @default(9999)          // 排名分数(软科2025)，用于排序，9999表示无排名
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  provinceRel     Province?       @relation(fields: [provinceId], references: [id])
+  majors          CollegeMajor[]
+  disciplineEvals DisciplineEvaluation[]
+  admissionScores CollegeAdmissionScore[]
+  majorScores     MajorAdmissionScore[]
+  quotes          ZhangxuefengQuote[]
+
+  @@index([name])
+  @@index([province])
+  @@index([level])
+  @@index([is985, is211, isDoubleFirstClass])
+  @@index([rankScore])
+  @@map("colleges")
+}
+
+// ============================================
+// 3. 专业表
+// ============================================
+model Major {
+  id              Int             @id @default(autoincrement())
+  code            String          @unique @db.VarChar(20)  // 专业代码 (如: 010101)
+  name            String          @db.VarChar(100)         // 专业名称
+
+  // 分类信息
+  categoryCode    String?         @db.VarChar(20)          // 专业类代码
+  category        String?         @db.VarChar(50)          // 专业类名称: 哲学类/经济学类
+  doorCode        String?         @db.VarChar(10)          // 门类代码
+  door            String?         @db.VarChar(30)          // 门类名称: 哲学/经济学
+
+  // 培养信息
+  degree          String?         @db.VarChar(50)          // 学位类型: 哲学学士/工学学士
+  duration        Int?            @default(4)              // 学制(年)
+  isSpecial       Boolean         @default(false)          // 是否特设专业
+  isNationalKey   Boolean         @default(false)          // 是否国控专业
+
+  // 详细介绍
+  description     String?         @db.Text                   // 专业介绍
+  trainingGoal    String?         @db.Text                   // 培养目标
+  mainCourses     Json?                                   // 主要课程
+  careerDirection Json?                                   // 就业方向
+
+  // 就业数据
+  averageSalary   Int?                                    // 平均薪资
+  categoryMultiplier  Decimal?      @default(1.0) @db.Decimal(3, 1)  // 专业类别乘数（排序用）
+  salaryMin       Int?                                    // 薪资最低
+  salaryMax       Int?                                    // 薪资最高
+  employmentRate  Decimal?        @db.Decimal(5, 2)       // 就业率
+  satisfaction    Decimal?        @db.Decimal(2, 1)       // 满意度 (1.0-5.0)
+
+  // 关联专业
+  relatedMajors   Json?                                   // 相关专业代码列表
+
+  // 选科要求
+  selectedSubjects Json?                                  // 选科要求
+
+  // 特殊院校
+  specialSchools  Json?                                   // 特殊院校列表
+  features        Json?                                   // 特色标签
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  colleges        CollegeMajor[]
+  admissionScores MajorAdmissionScore[]
+  quotes          ZhangxuefengQuote[]
+  disciplineEvals DisciplineEvaluation[]
+
+  @@index([name])
+  @@index([category])
+  @@index([door])
+  @@map("majors")
+}
+
+// ============================================
+// 4. 院校专业关系表
+// ============================================
+model CollegeMajor {
+  id              Int             @id @default(autoincrement())
+  collegeId       Int
+  majorId         Int
+
+  // 院校该专业特色
+  isSpecial       Boolean         @default(false)          // 是否特色专业
+  isNationalKey   Boolean         @default(false)          // 是否国家重点
+  ranking         Int?                                    // 专业排名
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+
+  // 关联
+  college         College         @relation(fields: [collegeId], references: [id])
+  major           Major           @relation(fields: [majorId], references: [id])
+
+  @@unique([collegeId, majorId])
+  @@index([collegeId])
+  @@index([majorId])
+  @@map("college_majors")
+}
+
+// ============================================
+// 5. 专业录取分数线/位次表
+// ============================================
+model MajorAdmissionScore {
+  id              Int             @id @default(autoincrement())
+  collegeId       Int?
+  collegeName     String          @db.VarChar(100)
+  majorId         Int?
+  majorName       String          @db.VarChar(100)
+
+  // 录取信息
+  year            Int             @db.Year                // 年份
+  provinceId      Int?
+  province        String          @db.VarChar(20)         // 省份
+  batch           String?         @db.VarChar(50)         // 批次: 本科一批/本科批
+  rawBatchName    String?         @db.VarChar(100)
+  batchCategory   String?         @default("unknown") @db.VarChar(20)
+  genderRequirement String?       @default("unknown") @db.VarChar(20)
+  subjectType     String?         @db.VarChar(20)         // 科类: 理科/文科/物理类/历史类
+  majorGroup      String?         @db.VarChar(50)         // 专业组
+
+  // 分数位次
+  minScore        Int?                                    // 最低分
+  minRank         Int?                                    // 最低位次
+  avgScore        Decimal?        @db.Decimal(6, 1)       // 平均分
+  maxScore        Int?                                    // 最高分
+
+  // 录取人数
+  planCount       Int?                                    // 计划数
+  enrolledCount   Int?                                    // 录档数
+
+  // 备注
+  remark          String?         @db.VarChar(200)
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  college         College?        @relation(fields: [collegeId], references: [id])
+  majorRel        Major?          @relation(fields: [majorId], references: [id])
+  provinceRel     Province?       @relation(fields: [provinceId], references: [id])
+
+  @@index([collegeId, year, province])
+  @@index([majorId, year, province])
+  @@index([province, year, minRank])
+  @@index([year, province, subjectType])
+  @@index([province, year, majorGroup])
+  @@index([province, subjectType, year, minRank])
+  @@index([province, subjectType, year, minScore, minRank], map: "major_admission_scores_score_rank_backfill_idx")
+  @@index([province, subjectType, minRank], map: "major_admission_scores_recommend_rank_range_idx")
+  @@index([province, subjectType, collegeName, majorGroup, minRank], map: "major_admission_scores_group_detail_idx")
+  @@index([province, subjectType, batchCategory, genderRequirement, minRank], map: "major_admission_scores_batch_gender_rank_idx")
+  @@index([province, rawBatchName], map: "major_admission_scores_raw_batch_idx")
+  @@map("major_admission_scores")
+}
+
+// ============================================
+// 5.1 推荐候选位次预计算表
+// ============================================
+model RecommendationRankIndex {
+  id               Int      @id @default(autoincrement())
+  optionHash       String   @unique @db.Char(64)
+
+  province         String   @db.VarChar(20)
+  admissionCategory String  @default("普通类") @db.VarChar(20)
+  subjectType      String   @db.VarChar(20)
+  applicationLevel String   @db.VarChar(20) // 本科/专科/全部
+  batchCategory    String   @default("regular") @db.VarChar(20)
+  genderRequirement String  @default("unknown") @db.VarChar(20)
+
+  collegeId        Int?
+  collegeName      String   @db.VarChar(100)
+  majorId          Int?
+  majorName        String   @db.VarChar(100)
+  rawBatchName     String?  @db.VarChar(100)
+
+  avgRank          Int
+  avgScore         Int?
+  strictestRank    Int?
+  yearData         String?  @db.LongText
+  yearCount        Int
+  latestYear       Int      @db.SmallInt
+  tipDataVersion   Int      @default(0) @db.TinyInt
+  admissionRemark  String?  @db.VarChar(500)
+  advisoryNote     String?  @db.VarChar(300)
+  heightRequirement String? @db.VarChar(200)
+  colorVisionRequirement String? @db.VarChar(200)
+  physicalExamTip  String?  @db.VarChar(200)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement, avgRank], map: "recommendation_rank_lookup_idx")
+  @@index([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement, latestYear], map: "recommendation_rank_latest_year_idx")
+  @@index([collegeId])
+  @@index([majorId])
+  @@map("recommendation_rank_index")
+}
+
+model RecommendationRankIndexCoverage {
+  id               Int      @id @default(autoincrement())
+  province         String   @db.VarChar(20)
+  admissionCategory String  @default("普通类") @db.VarChar(20)
+  subjectType      String   @db.VarChar(20)
+  applicationLevel String   @db.VarChar(20)
+  batchCategory    String   @default("regular") @db.VarChar(20)
+  genderRequirement String  @default("unknown") @db.VarChar(20)
+  sourceRows       Int      @default(0)
+  indexedRows      Int      @default(0)
+  rebuiltAt        DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement], map: "recommendation_rank_coverage_track_key")
+  @@map("recommendation_rank_index_coverage")
+}
+
+model RecommendationMajorGroupIndex {
+  id                Int      @id @default(autoincrement())
+  optionHash        String   @unique @db.Char(64)
+
+  province          String   @db.VarChar(20)
+  admissionCategory String   @default("普通类") @db.VarChar(20)
+  subjectType       String   @db.VarChar(20)
+  applicationLevel  String   @db.VarChar(20)
+  batchCategory     String   @default("regular") @db.VarChar(20)
+  genderRequirement String   @default("unknown") @db.VarChar(20)
+
+  collegeName       String   @db.VarChar(100)
+  majorGroup        String   @db.VarChar(50)
+  groupDisplayName  String?  @db.VarChar(120)
+  rawBatchName      String?  @db.VarChar(100)
+  selectionRequirement String? @db.VarChar(200)
+  avgRank           Int
+  avgScore          Int?
+  strictestRank     Int?
+  yearData          String?  @db.LongText
+  yearCount         Int
+  latestYear        Int      @db.SmallInt
+  majorList         String?  @db.LongText
+  majorRemarkData   String?  @db.LongText
+  majorCount        Int      @default(0)
+  tipDataVersion    Int      @default(0) @db.TinyInt
+  admissionRemark   String?  @db.VarChar(500)
+  advisoryNote      String?  @db.VarChar(300)
+  heightRequirement String?  @db.VarChar(200)
+  colorVisionRequirement String? @db.VarChar(200)
+  physicalExamTip   String?  @db.VarChar(200)
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement, avgRank], map: "recommendation_mg_lookup_idx")
+  @@index([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement, latestYear], map: "recommendation_mg_latest_year_idx")
+  @@index([province, subjectType, collegeName, majorGroup], map: "recommendation_mg_group_idx")
+  @@map("recommendation_major_group_index")
+}
+
+model RecommendationMajorGroupIndexCoverage {
+  id                Int      @id @default(autoincrement())
+  province          String   @db.VarChar(20)
+  admissionCategory String   @default("普通类") @db.VarChar(20)
+  subjectType       String   @db.VarChar(20)
+  applicationLevel  String   @db.VarChar(20)
+  batchCategory     String   @default("regular") @db.VarChar(20)
+  genderRequirement String   @default("unknown") @db.VarChar(20)
+  sourceRows        Int      @default(0)
+  indexedRows       Int      @default(0)
+  rebuiltAt         DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([province, admissionCategory, subjectType, applicationLevel, batchCategory, genderRequirement], map: "recommendation_mg_coverage_track_key")
+  @@map("recommendation_major_group_index_coverage")
+}
+
+model ProvinceBatchMapping {
+  id            Int      @id @default(autoincrement())
+  province      String   @db.VarChar(20)
+  rawBatchName  String   @db.VarChar(100)
+  batchCategory String   @default("unknown") @db.VarChar(20)
+  source        String?  @db.VarChar(50)
+  sampleCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([province, rawBatchName], map: "province_batch_mappings_province_raw_key")
+  @@index([province, batchCategory], map: "province_batch_mappings_category_idx")
+  @@map("province_batch_mappings")
+}
+
+// ============================================
+// 6. 院校投档线/位次表
+// ============================================
+model CollegeAdmissionScore {
+  id              Int             @id @default(autoincrement())
+  collegeId       Int?
+  collegeName     String          @db.VarChar(100)
+
+  // 录取信息
+  year            Int             @db.Year
+  provinceId      Int?
+  province        String          @db.VarChar(20)
+  batch           String?         @db.VarChar(50)
+  rawBatchName    String?         @db.VarChar(100)
+  batchCategory   String?         @default("unknown") @db.VarChar(20)
+  genderRequirement String?       @default("unknown") @db.VarChar(20)
+  subjectType     String?         @db.VarChar(20)
+
+  // 分数位次
+  minScore        Int?                                    // 投档最低分
+  minRank         Int?                                    // 最低位次
+  avgScore        Decimal?        @db.Decimal(6, 1)       // 平均分
+  maxScore        Int?                                    // 最高分
+
+  // 录取人数
+  planCount       Int?                                    // 计划数
+  enrolledCount   Int?                                    // 投档人数
+
+  // 单科成绩要求
+  chineseScore    Int?                                    // 语文成绩
+  mathScore       Int?                                    // 数学成绩
+  englishScore    Int?                                    // 英语成绩
+  comprehensiveScore Int?                                 // 综合成绩
+
+  // 备注
+  remark          String?         @db.VarChar(200)
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  college         College?        @relation(fields: [collegeId], references: [id])
+  provinceRel     Province?       @relation(fields: [provinceId], references: [id])
+
+  @@index([collegeId, year, province])
+  @@index([province, year, minRank])
+  @@index([year, province, subjectType, batch])
+  @@index([province, subjectType, batchCategory, genderRequirement, minRank], map: "college_admission_scores_batch_gender_rank_idx")
+  @@index([province, rawBatchName], map: "college_admission_scores_raw_batch_idx")
+  @@map("college_admission_scores")
+}
+
+// ============================================
+// 7. 一分一段表
+// ============================================
+model ScoreRank {
+  id              Int             @id @default(autoincrement())
+  provinceId      Int?
+  province        String          @db.VarChar(20)
+  year            Int             @db.Year
+  subjectType     String?         @db.VarChar(20)         // 科类: 理科/文科/物理类/历史类
+
+  // 分数位次
+  score           Int                                     // 分数
+  sameScoreCount  Int?                                    // 同分人数
+  totalRank       Int                                     // 累计位次/排名
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+
+  // 关联
+  provinceRel     Province?       @relation(fields: [provinceId], references: [id])
+
+  @@unique([province, year, subjectType, score])
+  @@index([province, year, subjectType, score])
+  @@index([province, year, subjectType, totalRank])
+  @@map("score_rank")
+}
+
+// ============================================
+// 8. 学科评估表
+// ============================================
+model DisciplineEvaluation {
+  id              Int             @id @default(autoincrement())
+  collegeId       Int
+  collegeName     String          @db.VarChar(100)
+  majorId         Int?
+
+  // 学科信息
+  discipline      String          @db.VarChar(100)        // 学科名称: 0101哲学
+  majorCategory   String?         @db.VarChar(50)         // 大类: 哲学
+  majorGroup      String?         @db.VarChar(50)         // 专业类: 哲学类
+
+  // 评估结果
+  round4Grade     String?         @db.VarChar(10)         // 第四轮等级: A+/A/A-/B+...
+  round4Info      String?         @db.VarChar(100)        // 第四轮详情
+  round5Grade     String?         @db.VarChar(10)         // 第五轮等级
+  round5Name      String?         @db.VarChar(100)        // 第五轮院校名称
+  round5Description String?       @db.VarChar(200)        // 第五轮描述
+
+  // 院校信息
+  province        String?         @db.VarChar(20)
+  city            String?         @db.VarChar(50)
+  tags            String?         @db.VarChar(100)        // 标签: C9,985,211
+  firstClassUniversity String?    @db.VarChar(50)         // 一流大学
+  nature          String?         @db.VarChar(20)         // 办学性质
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  college         College         @relation(fields: [collegeId], references: [id])
+  majorRel        Major?          @relation(fields: [majorId], references: [id])
+
+  @@index([collegeId])
+  @@index([discipline])
+  @@index([round4Grade])
+  @@index([round5Grade])
+  @@map("discipline_evaluations")
+}
+
+// ============================================
+// 9. 学科评估数据表（教育部第五轮）
+// ============================================
+model SubjectEvaluation {
+  id          Int      @id @default(autoincrement())
+  university  String   @db.VarChar(100)  // 院校名称
+  subject     String   @db.VarChar(100)  // 学科名称
+  level       String   @db.VarChar(10)   // 评估等级: A+/A/A-/B+/B/B-/C+/C/C-
+  year        Int                         // 评估年份
+  createdAt   DateTime @default(now())
+
+  @@unique([university, subject, year])
+  @@index([subject])
+  @@index([level])
+  @@map("subject_evaluations")
+}
+
+// ============================================
+// 10. 张雪峰评价表
+// ============================================
+model ZhangxuefengQuote {
+  id              Int             @id @default(autoincrement())
+
+  // 评价对象
+  quoteType       String          @db.VarChar(20)         // 类型: college/major/general
+  collegeId       Int?
+  collegeName     String?         @db.VarChar(100)        // 院校名称
+  majorId         Int?
+  majorCode       String?         @db.VarChar(20)         // 专业代码
+
+  // 评价内容
+  quote           String          @db.Text                   // 评价语录
+  evaluation      String?         @db.VarChar(200)        // 简要评价
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+
+  // 关联
+  college         College?        @relation(fields: [collegeId], references: [id])
+  major           Major?          @relation(fields: [majorId], references: [id])
+
+  @@index([quoteType])
+  @@index([collegeId])
+  @@index([majorId])
+  @@map("zhangxuefeng_quotes")
+}
+
+// ============================================
+// 10. 各省政策表
+// ============================================
+model ProvincePolicy {
+  id              Int             @id @default(autoincrement())
+  provinceId      Int
+  province        String          @db.VarChar(20)
+  year            Int             @db.Year
+
+  // 高考模式
+  examMode        String          @db.VarChar(50)         // 高考模式
+  modeDescription String?         @db.VarChar(200)        // 模式说明
+  subjectSetup    String?         @db.VarChar(100)        // 科类设置
+  subjectTypes    Json?           // 科类名称
+  examRequirements String?        @db.VarChar(200)        // 科目要求
+
+  // 志愿模式
+  volunteerMode   String          @db.VarChar(50)         // 志愿模式
+  needAdjustment  Boolean         @default(false)         // 是否服从调剂
+
+  // 批次信息
+  undergraduateVolunteers Int?    // 本科批次志愿数量
+  undergraduateDetail Json?       // 本科批次详情
+  juniorCollegeVolunteers Int?    // 专科批次志愿数量
+  juniorCollegeDetail Json?       // 专科批次详情
+
+  // 特殊政策
+  specialPolicies Json?           // 特殊政策说明
+
+  // 时间戳
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  provinceRel     Province        @relation(fields: [provinceId], references: [id])
+
+  @@unique([provinceId, year])
+  @@index([province, year])
+  @@map("province_policies")
+}
+
+// ============================================
+// 11. 用户表
+// ============================================
+model User {
+  id              Int             @id @default(autoincrement())
+  phone           String          @unique @db.VarChar(20)
+  password        String          @db.VarChar(100)
+  role            String          @default("user") @db.VarChar(20)
+  nickname        String?         @db.VarChar(50)
+  avatar          String?         @db.VarChar(200)
+  province        String?         @db.VarChar(20)
+  admissionCategory String?       @default("普通类") @db.VarChar(20)
+  subjectType     String?         @db.VarChar(20)
+  rank            Int?
+  score           Int?
+  subjectScores   Json?                                  // 各科成绩快照: {"语文":120,"数学":130,"外语":125,...}
+  gender          String?         @db.VarChar(10)
+  heightCm        Int?
+  hasColorBlindness Boolean?
+  hasColorWeakness Boolean?
+  medicalRestrictionNotes String?  @db.VarChar(500)
+  hollandCode     String?         @db.VarChar(10)
+  selectedSubjects String?        @db.VarChar(200)           // 选科JSON: ["物理","化学","生物"]
+  examMode        String?         @db.VarChar(20)            // 高考模式: "3+3" | "3+1+2"
+  firstSubject    String?         @db.VarChar(20)            // 首选科目（3+1+2模式）: "物理" | "历史"
+  inviteCode      String?         @unique @db.VarChar(20)
+  invitedByUserId Int?
+  invitedAt       DateTime?
+  termsAcceptedAt DateTime?
+  termsVersion    String?         @db.VarChar(30)
+  termsAcceptedIpHash String?     @db.VarChar(80)
+  termsAcceptedUserAgent String?  @db.VarChar(300)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // 关联
+  hollandResults  HollandResult[]
+  recommendResults RecommendResult[]
+  volunteerBlacklist UserVolunteerBlacklist[]
+
+  @@index([phone])
+  @@index([invitedByUserId])
+  @@map("users")
+}
+
+model UserVolunteerBlacklist {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  province          String   @db.VarChar(20)
+  admissionCategory String?  @default("普通类") @db.VarChar(20)
+  subjectType       String   @db.VarChar(20)
+  applicationLevel  String?  @db.VarChar(20)
+  batchCategory     String?  @default("regular") @db.VarChar(20)
+  gender            String?  @db.VarChar(10)
+  collegeName       String   @db.VarChar(100)
+  majorName         String?  @db.VarChar(100)
+  majorGroup        String?  @db.VarChar(50)
+  groupName         String?  @db.VarChar(100)
+  majorGroupMajors  Json?
+  optionKey         String   @db.VarChar(500)
+  reason            String?  @db.VarChar(300)
+  createdAt         DateTime @default(now())
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, optionKey])
+  @@index([userId])
+  @@index([optionKey])
+  @@map("user_volunteer_blacklist")
+}
+
+model SmsVerificationLog {
+  id                 Int      @id @default(autoincrement())
+  phoneHash          String   @db.VarChar(64)
+  ipHash             String   @db.VarChar(64)
+  phoneMasked        String   @db.VarChar(20)
+  scene              String   @db.VarChar(30)
+  action             String   @db.VarChar(20)
+  status             String   @db.VarChar(30)
+  blockedReason      String?  @db.VarChar(100)
+  providerCode       String?  @db.VarChar(100)
+  providerRequestId  String?  @db.VarChar(100)
+  bizId              String?  @db.VarChar(100)
+  outId              String?  @db.VarChar(100)
+  createdAt          DateTime @default(now())
+
+  @@index([phoneHash, action, createdAt])
+  @@index([ipHash, action, createdAt])
+  @@index([scene, phoneHash, action, createdAt])
+  @@index([createdAt])
+  @@map("sms_verification_logs")
+}
+
+// ============================================
+// 12. 霍兰德测试题库表
+// ============================================
+model HollandQuestion {
+  id              Int             @id @default(autoincrement())
+  text            String          @db.VarChar(500)
+  type            String          @db.VarChar(5)             // R/I/A/S/E/C
+  reverse         Boolean         @default(false)
+  order           Int
+
+  @@index([type])
+  @@index([order])
+  @@map("holland_questions")
+}
+
+// ============================================
+// 13. 霍兰德测试结果表
+// ============================================
+model HollandResult {
+  id              Int             @id @default(autoincrement())
+  userId          Int
+  scores          Json                                     // { R: 35, I: 42, A: 28, S: 30, E: 25, C: 20 }
+  code            String          @db.VarChar(10)          // 主导类型代码，如 "I"
+  threeCode       String?         @db.VarChar(10)          // 三字母代码，如 "IAS"
+  createdAt       DateTime        @default(now())
+
+  // 关联
+  user            User            @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("holland_results")
+}
+
+// ============================================
+// 14. 推荐结果表
+// ============================================
+model RecommendResult {
+  id              Int             @id @default(autoincrement())
+  userId          Int?
+  province        String          @db.VarChar(20)
+  admissionCategory String        @default("普通类") @db.VarChar(20)
+  subjectType     String          @db.VarChar(20)
+  applicationLevel String?         @db.VarChar(20)
+  batchCategory   String?         @default("regular") @db.VarChar(20)
+  gender          String?         @db.VarChar(10)
+  rank            Int
+  rushData        Json?
+  stableData      Json?
+  safeData        Json?
+  createdAt       DateTime        @default(now())
+
+  // 关联
+  user            User?           @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([province, admissionCategory, subjectType])
+  @@map("recommend_results")
+}
+
+// ============================================
+// 15. AI专家报告表
+// ============================================
+model AiReport {
+  id              Int             @id @default(autoincrement())
+  userId          Int?
+  scoreProfileId  Int?
+  province        String          @db.VarChar(20)
+  admissionCategory String?       @default("普通类") @db.VarChar(20)
+  subjectType     String          @db.VarChar(20)
+  applicationLevel String?        @db.VarChar(20)
+  batchCategory   String?         @default("regular") @db.VarChar(20)
+  gender          String?         @db.VarChar(10)
+  rank            Int
+  score           Int?
+  subjectScores   Json?
+  reportContent   String          @db.LongText
+  createdAt       DateTime        @default(now())
+
+  @@index([province, admissionCategory, subjectType, applicationLevel, batchCategory])
+  @@index([userId])
+  @@index([scoreProfileId])
+  @@map("ai_reports")
+}
+
+// ============================================
+// 16. 张雪峰院校评价表
+// ============================================
+model CollegeReview {
+  id          Int      @id @default(autoincrement())
+  collegeName String   @db.VarChar(100)  // 院校名称
+  review      String   @db.Text          // 评价内容
+  tags        Json?                       // 标签数组
+  rating      Int                         // 评分 1-5
+  source      String?  @db.VarChar(50)   // 来源（直播/视频/文章）
+  createdAt   DateTime @default(now())
+
+  @@index([collegeName])
+  @@index([rating])
+  @@map("college_reviews")
+}
+
+// ============================================
+// 17. 张雪峰专业评价表
+// ============================================
+model MajorReview {
+  id          Int      @id @default(autoincrement())
+  majorName   String   @db.VarChar(100)  // 专业名称
+  review      String   @db.Text          // 评价内容
+  tags        Json?                       // 标签数组
+  rating      Int                         // 评分 1-5
+  category    String?  @db.VarChar(50)   // 专业类别
+  source      String?  @db.VarChar(50)   // 来源
+  createdAt   DateTime @default(now())
+
+  @@index([majorName])
+  @@index([rating])
+  @@index([category])
+  @@map("major_reviews")
+}
+
+// ============================================
+// 18. 专业组表（招生计划）
+// ============================================
+model MajorGroup {
+  id                    Int      @id @default(autoincrement())
+  year                  Int                                 // 年份
+  province              String   @db.VarChar(20)            // 省份
+  collegeCode           String?  @db.VarChar(20)            // 院校代码
+  collegeName           String   @db.VarChar(100)           // 院校名称
+  groupCode             String   @db.VarChar(20)            // 专业组代码 "01","02"...
+  groupName             String?  @db.VarChar(100)           // "第01组(物理+化学)"
+  selectionRequirement  String?  @db.VarChar(200)           // 选科要求: "物理,化学" 或 "不限"
+  subjectType           String?  @db.VarChar(20)            // 科类: 物理类/历史类/综合
+  batch                 String?  @db.VarChar(50)            // 批次
+  rawBatchName          String?  @db.VarChar(100)
+  batchCategory         String?  @default("unknown") @db.VarChar(20)
+  genderRequirement     String?  @default("unknown") @db.VarChar(20)
+  planCount             Int?                                // 该组总计划数
+  minScore              Int?                                // 组投档最低分
+  minRank               Int?                                // 组投档最低位次
+  avgScore              Decimal?  @db.Decimal(6,1)          // 平均分
+  maxScore              Int?                                // 最高分
+  remark                String?                             // 备注
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  majors                GroupMajor[]
+
+  @@unique([year, province, collegeCode, collegeName, groupCode, subjectType, batchCategory, genderRequirement], map: "major_groups_context_collegeCode_key")
+  @@index([province, year, minRank])
+  @@index([collegeCode, year])
+  @@index([province, year, subjectType])
+  @@index([province, subjectType, minRank], map: "major_groups_recommend_rank_idx")
+  @@index([province, subjectType, collegeName, groupCode], map: "major_groups_recommend_group_idx")
+  @@index([province, subjectType, batchCategory, genderRequirement, minRank], map: "major_groups_batch_gender_rank_idx")
+  @@index([province, rawBatchName], map: "major_groups_raw_batch_idx")
+  @@map("major_groups")
+}
+
+// ============================================
+// 19. 专业组-专业关系表
+// ============================================
+model GroupMajor {
+  id          Int       @id @default(autoincrement())
+  groupId     Int
+  majorCode   String?   @db.VarChar(20)                     // 专业代码
+  majorName   String    @db.VarChar(100)                    // 专业名称
+  selectionReq String?  @db.VarChar(200)                    // 该专业的选科要求
+  planCount   Int?                                           // 该专业计划数
+  duration    String?   @db.VarChar(20)                     // 学制 "4年"
+  tuitionFee  String?   @db.VarChar(50)                     // 学费
+  group       MajorGroup @relation(fields: [groupId], references: [id])
+
+  @@index([groupId])
+  @@index([majorName])
+  @@unique([groupId, majorName], map: "group_majors_groupId_majorName_key")
+  @@map("group_majors")
+}
+
+// ============================================
+// 20. AI对话记录表
+// ============================================
+model AiConversation {
+  id              Int             @id @default(autoincrement())
+  userId          Int?
+  sessionId       String          @db.VarChar(50)
+  role            String          @db.VarChar(20)            // user/assistant
+  content         String          @db.Text
+  createdAt       DateTime        @default(now())
+
+  @@index([sessionId])
+  @@index([userId])
+  @@map("ai_conversations")
+}
+
+// ============================================
+// 21. 院校专业满意度表
+// ============================================
+model CollegeMajorSatisfaction {
+  id                    Int       @id @default(autoincrement())
+  collegeName           String    @db.VarChar(100)           // 院校名称
+  majorName             String    @db.VarChar(100)           // 专业名称
+  overallScore          Decimal?  @db.Decimal(2, 1)          // 综合满意度 (1.0-5.0)
+  overallVotes          Int?                                // 综合满意度投票人数
+  employmentScore       Decimal?  @db.Decimal(2, 1)          // 就业满意度
+  employmentVotes       Int?                                // 就业满意度投票人数
+  teachingScore         Decimal?  @db.Decimal(2, 1)          // 教学质量满意度
+  teachingVotes         Int?                                // 教学质量投票人数
+  facilityScore         Decimal?  @db.Decimal(2, 1)          // 办学条件满意度
+  facilityVotes         Int?                                // 办学条件投票人数
+
+  @@unique([collegeName, majorName])
+  @@index([collegeName])
+  @@index([majorName])
+  @@map("college_major_satisfaction")
+}
+
+
+// ============================================
+// 22. Payment access, agent, rebate and finance
+// ============================================
+model ScoreProfile {
+  id                Int      @id @default(autoincrement())
+  publicId          String   @unique @db.VarChar(40)
+  userId            Int
+  profileHash       String   @db.VarChar(128)
+  province          String   @db.VarChar(20)
+  subjectType       String   @db.VarChar(20)
+  examMode          String?  @db.VarChar(20)
+  firstSubject      String?  @db.VarChar(20)
+  selectedSubjects  Json?
+  subjectScores     Json?
+  score             Int
+  rank              Int
+  lockedAt          DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, profileHash])
+  @@index([userId, createdAt])
+  @@map("score_profiles")
+}
+
+model ScoreAccessPass {
+  id                Int      @id @default(autoincrement())
+  publicId          String   @unique @db.VarChar(40)
+  userId            Int
+  scoreProfileId    Int?
+  orderId           Int?     @unique
+  source            String   @db.VarChar(30)
+  status            String   @default("active") @db.VarChar(30)
+  grantedByAdminId  Int?
+  reason            String?  @db.VarChar(300)
+  expiresAt         DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([scoreProfileId, status])
+  @@map("score_access_passes")
+}
+
+model RedeemCode {
+  id                 Int       @id @default(autoincrement())
+  batchId            String    @db.VarChar(40)
+  codeHash           String    @unique @db.Char(64)
+  codePreview        String    @db.VarChar(20)
+  scope              String    @default("score_profile_ai") @db.VarChar(40)
+  status             String    @default("unused") @db.VarChar(30)
+  generatedByAdminId Int?
+  usedByUserId       Int?
+  usedScoreProfileId Int?
+  accessPassId       Int?      @unique
+  note               String?   @db.VarChar(300)
+  expiresAt          DateTime?
+  usedAt             DateTime?
+  disabledAt         DateTime?
+  volunteerTableQuotaTotal Int?
+  volunteerTableQuotaUsed  Int       @default(0)
+  volunteerTableQuotaLastUsedAt DateTime?
+  volunteerTableQuotaUpdatedByAdminId Int?
+  volunteerTableQuotaUpdatedAt DateTime?
+  volunteerTableQuotaUpdateReason String? @db.VarChar(300)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([batchId])
+  @@index([status, createdAt])
+  @@index([usedByUserId])
+  @@index([usedScoreProfileId])
+  @@map("redeem_codes")
+}
+
+model AgentProfile {
+  id                         Int      @id @default(autoincrement())
+  userId                     Int?     @unique
+  code                       String   @unique @db.VarChar(32)
+  displayName                String   @db.VarChar(80)
+  contactEmail               String?  @db.VarChar(120)
+  pageTitle                  String?  @db.VarChar(120)
+  pageIntro                  String?  @db.VarChar(500)
+  avatarUrl                  String?  @db.VarChar(300)
+  status                     String   @default("active") @db.VarChar(30)
+  defaultPublicPriceCents    Int      @default(9900)
+  defaultExclusivePriceCents Int?
+  minPriceCents              Int      @default(9900)
+  rebatePercentBps           Int      @default(2000)
+  rebateSingleCapCents       Int?
+  rebateMonthlyCapCents      Int?
+  rebateTotalCapCents        Int?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@index([status])
+  @@map("agent_profiles")
+}
+
+model AgentLandingEvent {
+  id                Int      @id @default(autoincrement())
+  agentId           Int
+  agentCode         String   @db.VarChar(32)
+  userId            Int?
+  ipHash            String?  @db.VarChar(64)
+  userAgent         String?  @db.VarChar(300)
+  referer           String?  @db.VarChar(300)
+  createdAt         DateTime @default(now())
+
+  @@index([agentId, createdAt])
+  @@index([agentCode, createdAt])
+  @@map("agent_landing_events")
+}
+
+model UserAgentAttribution {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  agentId     Int
+  agentCode   String   @db.VarChar(20)
+  source      String   @default("agent_link") @db.VarChar(40)
+  status      String   @default("active") @db.VarChar(30)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([agentId, status])
+  @@index([agentCode])
+  @@map("user_agent_attributions")
+}
+
+model CustomerPriceOverride {
+  id             Int      @id @default(autoincrement())
+  agentId        Int
+  userId         Int?
+  customerPhone  String?  @db.VarChar(20)
+  customerEmail  String?  @db.VarChar(120)
+  priceCents     Int
+  status         String   @default("active") @db.VarChar(30)
+  note           String?  @db.VarChar(300)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([agentId, status])
+  @@index([userId, status])
+  @@map("customer_price_overrides")
+}
+
+model PaymentOrder {
+  id                  Int      @id @default(autoincrement())
+  orderNo             String   @unique @db.VarChar(64)
+  userId              Int
+  scoreProfileId      Int
+  agentId             Int?
+  agentCodeSnapshot   String?  @db.VarChar(32)
+  status              String   @default("pending") @db.VarChar(30)
+  provider            String   @default("manual") @db.VarChar(30)
+  subject             String   @db.VarChar(120)
+  amountCents         Int
+  paidAmountCents     Int?
+  currency            String   @default("CNY") @db.VarChar(10)
+  providerTradeNo     String?  @db.VarChar(120)
+  payUrl              String?  @db.VarChar(500)
+  notifyVerifiedAt    DateTime?
+  paidAt              DateTime?
+  expiresAt           DateTime?
+  refundedAt          DateTime?
+  priceSnapshot       Json?
+  attributionSnapshot Json?
+  rebateSnapshot      Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([scoreProfileId, status])
+  @@index([agentId, status])
+  @@map("payment_orders")
+}
+
+model PaymentEvent {
+  id             Int      @id @default(autoincrement())
+  orderId        Int?
+  orderNo        String?  @db.VarChar(64)
+  provider       String   @db.VarChar(30)
+  eventType      String   @db.VarChar(60)
+  signatureValid Boolean  @default(false)
+  message        String?  @db.VarChar(300)
+  payload        Json?
+  createdAt      DateTime @default(now())
+
+  @@index([orderId, createdAt])
+  @@index([orderNo, createdAt])
+  @@map("payment_events")
+}
+
+model PaymentRefund {
+  id                 Int      @id @default(autoincrement())
+  refundNo           String   @unique @db.VarChar(64)
+  orderId            Int
+  status             String   @default("requested") @db.VarChar(30)
+  amountCents        Int
+  reason             String?  @db.VarChar(300)
+  providerRefundNo   String?  @db.VarChar(120)
+  requestedByAdminId Int?
+  reviewedByAdminId  Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  refundedAt         DateTime?
+
+  @@index([orderId, status])
+  @@index([status, createdAt])
+  @@map("payment_refunds")
+}
+
+model RebateRecord {
+  id                Int      @id @default(autoincrement())
+  publicId          String   @unique @db.VarChar(40)
+  orderId           Int
+  agentId           Int
+  userId            Int
+  amountCents       Int
+  percentBps        Int
+  status            String   @default("pending_review") @db.VarChar(30)
+  snapshot          Json?
+  reviewedByAdminId Int?
+  reviewNote        String?  @db.VarChar(300)
+  paidAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([orderId, agentId])
+  @@index([agentId, status])
+  @@index([status, createdAt])
+  @@map("rebate_records")
+}
+
+model UserInviteRebateRecord {
+  id                Int      @id @default(autoincrement())
+  publicId          String   @unique @db.VarChar(40)
+  orderId           Int      @unique
+  inviterUserId     Int
+  inviteeUserId     Int
+  amountCents       Int
+  percentBps        Int
+  status            String   @default("pending_review") @db.VarChar(30)
+  snapshot          Json?
+  reviewedByAdminId Int?
+  reviewNote        String?  @db.VarChar(300)
+  paidAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([inviterUserId, status])
+  @@index([inviteeUserId])
+  @@index([status])
+  @@map("user_invite_rebate_records")
+}
+
+model FinanceLedgerEntry {
+  id                Int      @id @default(autoincrement())
+  entryNo           String   @unique @db.VarChar(64)
+  type              String   @db.VarChar(40)
+  direction         String   @db.VarChar(20)
+  amountCents       Int
+  currency          String   @default("CNY") @db.VarChar(10)
+  orderId           Int?
+  refundId          Int?
+  rebateId          Int?
+  userId            Int?
+  agentId           Int?
+  subject           String?  @db.VarChar(200)
+  status            String   @default("posted") @db.VarChar(30)
+  occurredAt        DateTime @default(now())
+  evidenceUrl       String?  @db.VarChar(500)
+  metadata          Json?
+  createdByAdminId  Int?
+  createdAt         DateTime @default(now())
+
+  @@index([type, occurredAt])
+  @@index([orderId])
+  @@index([agentId, occurredAt])
+  @@map("finance_ledger_entries")
+}
+
+model AdminAuditLog {
+  id            Int      @id @default(autoincrement())
+  actorUserId   Int?
+  actorRole     String?  @db.VarChar(30)
+  action        String   @db.VarChar(80)
+  targetType    String?  @db.VarChar(60)
+  targetId      String?  @db.VarChar(80)
+  metadata      Json?
+  ip            String?  @db.VarChar(80)
+  userAgent     String?  @db.VarChar(300)
+  createdAt     DateTime @default(now())
+
+  @@index([actorUserId, createdAt])
+  @@index([action, createdAt])
+  @@map("admin_audit_logs")
+}

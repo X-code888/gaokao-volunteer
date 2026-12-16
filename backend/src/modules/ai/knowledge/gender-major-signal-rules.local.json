@@ -1,0 +1,71 @@
+{
+  "version": "gender-major-signal-rules-2026-06-15-v1",
+  "purpose": "专家系统运行时使用的本地结构化专业/招生信号规则；只用于生成性别与特殊要求提示，不用于普通专业性别硬筛。",
+  "rules": [
+    {
+      "id": "special-admission-physical-review-signal",
+      "signalType": "special-admission",
+      "keywords": ["军校", "军事", "公安", "警校", "司法", "航海", "定向士官", "军士", "消防", "政审", "面试", "体检", "身高", "色盲", "色弱", "只招男", "仅招男", "限男", "只招女", "仅招女", "限女"],
+      "matchFields": ["majorName", "majorGroupMajors", "rawBatchName", "admissionRemark", "advisoryNote", "heightRequirement", "colorVisionRequirement", "physicalExamTip"],
+      "genderScope": "any",
+      "level": "caution",
+      "label": "特殊招生/体检要求待核验",
+      "reason": "该候选涉及军警司法航海、定向士官、体检、身高、色觉、政审或面试等信号。性别字段只能用于核验官方限制，不能依据经验资料做硬筛。",
+      "weight": 0,
+      "allowedUse": "只生成核验提示；最终以招生章程、招生计划、体检和政审要求为准。",
+      "evidenceFactIds": ["admission-no-general-gender-ratio-2025", "physical-exam-guidance-boundary"]
+    },
+    {
+      "id": "female-heavy-work-environment-caution",
+      "signalType": "work-environment",
+      "keywords": ["地质", "矿业", "采矿", "矿物", "石油工程", "轮机", "航海", "海洋渔业", "船舶驾驶"],
+      "matchFields": ["majorName", "majorGroupMajors"],
+      "genderScope": "female",
+      "level": "caution",
+      "label": "职业环境与劳动保护重点核验",
+      "reason": "该方向可能涉及地质、矿业、航海、轮机或高强度实习/作业环境。对女生不能简单排除，但必须核验当年招生章程、培养实习安排和女职工劳动保护边界。",
+      "weight": -3,
+      "allowedUse": "女生报考地矿、采矿、航海、轮机等方向时生成重点核验提示；不能简单排除。",
+      "evidenceFactIds": ["female-labor-protection-heavy-work", "physical-exam-guidance-boundary"]
+    },
+    {
+      "id": "female-stem-policy-support",
+      "signalType": "stem",
+      "keywords": ["计算机", "软件", "信息安全", "网络安全", "人工智能", "数据科学", "电子", "通信", "微电子", "集成电路", "电气", "自动化", "机器人工程", "智能制造", "机械", "车辆", "新能源", "光电", "数学", "统计", "物理"],
+      "matchFields": ["majorName", "majorGroupMajors"],
+      "genderScope": "female",
+      "level": "preferred",
+      "label": "理工方向不因性别降权",
+      "reason": "国家政策支持有意愿的女生报考理工类院校、发展女性科技人才。该提示只说明性别不应成为负向因素，最终仍看数理基础、兴趣和职业环境接受度。",
+      "weight": 2,
+      "allowedUse": "女生选择理工、信息、电子、电气等方向时只做低权重正向解释。",
+      "evidenceFactIds": ["women-stem-policy-support"]
+    },
+    {
+      "id": "male-teacher-structure-signal",
+      "signalType": "education",
+      "keywords": ["师范", "小学教育", "学前教育", "特殊教育", "教育学", "科学教育", "体育教育"],
+      "matchFields": ["majorName", "majorGroupMajors"],
+      "genderScope": "male",
+      "level": "preferred",
+      "label": "基础教育男教师结构需求提示",
+      "reason": "教育部材料显示部分地区曾开展小学、幼儿师范男生培养试点。该提示只表示部分地区可能有结构性需求，必须核验本省公费师范、优师计划或地方专项政策。",
+      "weight": 2,
+      "allowedUse": "男生报考小学教育、学前教育、师范类时只做低权重提示；不作为普通招生硬优势。",
+      "evidenceFactIds": ["male-teacher-structure-demand"]
+    },
+    {
+      "id": "nursing-service-demand-neutral",
+      "signalType": "nursing",
+      "keywords": ["护理", "助产"],
+      "matchFields": ["majorName", "majorGroupMajors"],
+      "genderScope": "any",
+      "level": "neutral",
+      "label": "护理行业需求中性提示",
+      "reason": "护理服务供给、老年护理和基层护理有持续发展需求。该专业不应按性别刻板判断，应重点核验职业兴趣、轮班强度、沟通压力和临床环境接受度。",
+      "weight": 0,
+      "allowedUse": "护理类专业只做行业需求解释，不做女生更适合或男生不适合的性别判断。",
+      "evidenceFactIds": ["nursing-service-demand"]
+    }
+  ]
+}

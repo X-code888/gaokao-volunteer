@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', 'SimHei', 'Helvetica Neue', Arial, sans-serif;
+      color: #333;
+      line-height: 1.8;
+      padding: 40px;
+      background: #fff;
+    }
+
+    /* 页眉 */
+    .header {
+      text-align: center;
+      padding-bottom: 30px;
+      border-bottom: 3px solid #1890ff;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      color: #1890ff;
+      margin-bottom: 10px;
+    }
+
+    .header .subtitle {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* 考生信息卡片 */
+    .info-card {
+      background: linear-gradient(135deg, #e6f7ff 0%, #f0f5ff 100%);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      border: 1px solid #d6e4ff;
+    }
+
+    .info-card h3 {
+      font-size: 16px;
+      color: #1890ff;
+      margin-bottom: 15px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .info-item {
+      text-align: center;
+    }
+
+    .info-item .label {
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-bottom: 5px;
+    }
+
+    .info-item .value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1890ff;
+    }
+
+    /* 章节样式 */
+    .section {
+      margin-bottom: 30px;
+      page-break-inside: avoid;
+    }
+
+    .section-title {
+      font-size: 18px;
+      color: #1890ff;
+      border-left: 4px solid #1890ff;
+      padding-left: 12px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .section-content {
+      font-size: 14px;
+      color: #4a4a4a;
+      line-height: 1.8;
+      text-align: justify;
+      white-space: pre-wrap;
+    }
+
+    /* 推荐表格 */
+    .recommend-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 12px;
+    }
+
+    .recommend-table th {
+      background: #1890ff;
+      color: white;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: normal;
+    }
+
+    .recommend-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e8e8e8;
+      text-align: center;
+    }
+
+    .recommend-table tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .recommend-table tr:hover {
+      background: #e6f7ff;
+    }
+
+    /* 标签样式 */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .tag-rush {
+      background: #fff7e6;
+      color: #fa8c16;
+      border: 1px solid #ffd591;
+    }
+
+    .tag-stable {
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+    }
+
+    .tag-safe {
+      background: #e6f7ff;
+      color: #1890ff;
+      border: 1px solid #91d5ff;
+    }
+
+    /* 霍兰德图表 */
+    .holland-chart {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      height: 200px;
+      margin: 20px 0;
+      border-bottom: 2px solid #e8e8e8;
+      padding-bottom: 10px;
+    }
+
+    .holland-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 14%;
+    }
+
+    .holland-bar .bar {
+      width: 40px;
+      background: linear-gradient(to top, #1890ff, #69c0ff);
+      border-radius: 4px 4px 0 0;
+      margin-bottom: 8px;
+    }
+
+    .holland-bar .score {
+      font-size: 12px;
+      color: #1890ff;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .holland-bar .type {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* 页脚 */
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e8e8e8;
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .footer .disclaimer {
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* 分页控制 */
+    .page-break {
+      page-break-after: always;
+    }
+
+    /* 打印优化 */
+    @media print {
+      body {
+        padding: 20px;
+      }
+
+      .section {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 页眉 -->
+  <div class="header">
+    <h1>{{title}}</h1>
+    <div class="subtitle">生成时间：{{createdAt}} | 报告编号：#{{reportId}}</div>
+  </div>
+
+  <!-- 考生信息 -->
+  {{#if userInfo}}
+  <div class="info-card">
+    <h3>考生信息</h3>
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="label">省份</div>
+        <div class="value">{{userInfo.province}}</div>
+      </div>
+      <div class="info-item">
+        <div class="label">科类</div>
+        <div class="value">{{userInfo.subjectType}}</div>
+      </div>
+      <div class="info-item">
+        <div class="label">位次</div>
+        <div class="value">{{userInfo.rank}}</div>
+      </div>
+      {{#if userInfo.score}}
+      <div class="info-item">
+        <div class="label">分数</div>
+        <div class="value">{{userInfo.score}}</div>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  <!-- 霍兰德测试结果 -->
+  {{#if hollandResult}}
+  <div class="section">
+    <h2 class="section-title">性格测试结果</h2>
+    <div style="text-align: center; margin-bottom: 15px;">
+      <span style="font-size: 16px;">霍兰德类型：</span>
+      <span style="font-size: 24px; color: #1890ff; font-weight: bold;">{{hollandResult.code}}型</span>
+      {{#if hollandResult.threeCode}}
+      <span style="font-size: 14px; color: #666;">（{{hollandResult.threeCode}}）</span>
+      {{/if}}
+    </div>
+    <div class="holland-chart">
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.R}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.R}}px;"></div>
+        <div class="type">R<br>现实型</div>
+      </div>
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.I}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.I}}px;"></div>
+        <div class="type">I<br>研究型</div>
+      </div>
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.A}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.A}}px;"></div>
+        <div class="type">A<br>艺术型</div>
+      </div>
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.S}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.S}}px;"></div>
+        <div class="type">S<br>社会型</div>
+      </div>
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.E}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.E}}px;"></div>
+        <div class="type">E<br>企业型</div>
+      </div>
+      <div class="holland-bar">
+        <div class="score">{{hollandResult.scores.C}}</div>
+        <div class="bar" style="height: {{hollandResult.heights.C}}px;"></div>
+        <div class="type">C<br>常规型</div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+
+  <!-- 报告章节 -->
+  {{#each sections}}
+  <div class="section">
+    <h2 class="section-title">{{this.title}}</h2>
+    <div class="section-content">{{this.content}}</div>
+  </div>
+  {{/each}}
+
+  <!-- 推荐结果表格 -->
+  {{#if recommendations}}
+  <div class="page-break"></div>
+  <div class="section">
+    <h2 class="section-title">推荐志愿列表</h2>
+
+    {{#if recommendations.rush.length}}
+    <h3 style="font-size: 15px; color: #fa8c16; margin: 15px 0 10px;">
+      <span class="tag tag-rush">冲一冲</span>
+      <span style="margin-left: 10px; font-weight: normal; color: #666;">共 {{recommendations.rush.length}} 个</span>
+    </h3>
+    <table class="recommend-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">院校</th>
+          <th style="width: 20%;">专业</th>
+          <th style="width: 12%;">城市</th>
+          <th style="width: 10%;">参考位次</th>
+          <th style="width: 10%;">参考分数</th>
+          <th style="width: 8%;">标签</th>
+          {{#if ../hollandResult}}<th style="width: 10%;">匹配度</th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each recommendations.rush}}
+        <tr>
+          <td style="text-align: left;">{{this.collegeName}}</td>
+          <td>{{this.majorName}}</td>
+          <td>{{this.collegeCity}}</td>
+          <td>{{this.latestYear}}年 {{this.avgRank}}</td>
+          <td>{{this.latestYear}}年 {{this.avgScore}}</td>
+          <td>
+            {{#if this.is985}}<span style="color: #f5222d;">985</span>{{/if}}
+            {{#if this.is211}}<span style="color: #fa8c16;">211</span>{{/if}}
+            {{#if this.isDoubleFirstClass}}<span style="color: #1890ff;">双一流</span>{{/if}}
+          </td>
+          {{#if ../hollandResult}}
+          <td>
+            {{#if this.matchScore}}
+            <div style="background: #e8e8e8; border-radius: 10px; height: 8px; width: 100%;">
+              <div style="background: #1890ff; border-radius: 10px; height: 8px; width: {{this.matchScore}}%;"></div>
+            </div>
+            <span style="font-size: 11px; color: #666;">{{this.matchScore}}%</span>
+            {{else}}
+            -
+            {{/if}}
+          </td>
+          {{/if}}
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+
+    {{#if recommendations.stable.length}}
+    <h3 style="font-size: 15px; color: #52c41a; margin: 25px 0 10px;">
+      <span class="tag tag-stable">稳一稳</span>
+      <span style="margin-left: 10px; font-weight: normal; color: #666;">共 {{recommendations.stable.length}} 个</span>
+    </h3>
+    <table class="recommend-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">院校</th>
+          <th style="width: 20%;">专业</th>
+          <th style="width: 12%;">城市</th>
+          <th style="width: 10%;">参考位次</th>
+          <th style="width: 10%;">参考分数</th>
+          <th style="width: 8%;">标签</th>
+          {{#if ../hollandResult}}<th style="width: 10%;">匹配度</th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each recommendations.stable}}
+        <tr>
+          <td style="text-align: left;">{{this.collegeName}}</td>
+          <td>{{this.majorName}}</td>
+          <td>{{this.collegeCity}}</td>
+          <td>{{this.latestYear}}年 {{this.avgRank}}</td>
+          <td>{{this.latestYear}}年 {{this.avgScore}}</td>
+          <td>
+            {{#if this.is985}}<span style="color: #f5222d;">985</span>{{/if}}
+            {{#if this.is211}}<span style="color: #fa8c16;">211</span>{{/if}}
+            {{#if this.isDoubleFirstClass}}<span style="color: #1890ff;">双一流</span>{{/if}}
+          </td>
+          {{#if ../hollandResult}}
+          <td>
+            {{#if this.matchScore}}
+            <div style="background: #e8e8e8; border-radius: 10px; height: 8px; width: 100%;">
+              <div style="background: #52c41a; border-radius: 10px; height: 8px; width: {{this.matchScore}}%;"></div>
+            </div>
+            <span style="font-size: 11px; color: #666;">{{this.matchScore}}%</span>
+            {{else}}
+            -
+            {{/if}}
+          </td>
+          {{/if}}
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+
+    {{#if recommendations.safe.length}}
+    <h3 style="font-size: 15px; color: #1890ff; margin: 25px 0 10px;">
+      <span class="tag tag-safe">保一保</span>
+      <span style="margin-left: 10px; font-weight: normal; color: #666;">共 {{recommendations.safe.length}} 个</span>
+    </h3>
+    <table class="recommend-table">
+      <thead>
+        <tr>
+          <th style="width: 25%;">院校</th>
+          <th style="width: 20%;">专业</th>
+          <th style="width: 12%;">城市</th>
+          <th style="width: 10%;">参考位次</th>
+          <th style="width: 10%;">参考分数</th>
+          <th style="width: 8%;">标签</th>
+          {{#if ../hollandResult}}<th style="width: 10%;">匹配度</th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each recommendations.safe}}
+        <tr>
+          <td style="text-align: left;">{{this.collegeName}}</td>
+          <td>{{this.majorName}}</td>
+          <td>{{this.collegeCity}}</td>
+          <td>{{this.latestYear}}年 {{this.avgRank}}</td>
+          <td>{{this.latestYear}}年 {{this.avgScore}}</td>
+          <td>
+            {{#if this.is985}}<span style="color: #f5222d;">985</span>{{/if}}
+            {{#if this.is211}}<span style="color: #fa8c16;">211</span>{{/if}}
+            {{#if this.isDoubleFirstClass}}<span style="color: #1890ff;">双一流</span>{{/if}}
+          </td>
+          {{#if ../hollandResult}}
+          <td>
+            {{#if this.matchScore}}
+            <div style="background: #e8e8e8; border-radius: 10px; height: 8px; width: 100%;">
+              <div style="background: #1890ff; border-radius: 10px; height: 8px; width: {{this.matchScore}}%;"></div>
+            </div>
+            <span style="font-size: 11px; color: #666;">{{this.matchScore}}%</span>
+            {{else}}
+            -
+            {{/if}}
+          </td>
+          {{/if}}
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <!-- 页脚 -->
+  <div class="footer">
+    <div>本报告由高考志愿AI系统生成</div>
+    <div class="disclaimer">免责声明：本报告仅供参考，最终决策请结合实际情况综合考虑</div>
+  </div>
+</body>
+</html>

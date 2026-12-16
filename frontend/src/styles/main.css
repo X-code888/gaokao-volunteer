@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+:root {
+  --primary-color: #2454d6;
+  --primary-deep: #173a9f;
+  --accent-color: #0f9f8f;
+  --bg-color: #f5f7fb;
+  --surface-color: #ffffff;
+  --surface-muted: #eef3ff;
+  --text-color: #172033;
+  --text-secondary: #667085;
+  --text-muted: #98a2b3;
+  --border-color: #e6eaf2;
+  --success-color: #0f9f6e;
+  --warning-color: #d77a21;
+  --danger-color: #d92d20;
+  --shadow-sm: 0 6px 18px rgba(22, 32, 51, 0.06);
+  --shadow-md: 0 14px 34px rgba(22, 32, 51, 0.1);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --van-primary-color: var(--primary-color);
+  --van-success-color: var(--success-color);
+  --van-warning-color: var(--warning-color);
+  --van-danger-color: var(--danger-color);
+  --van-text-color: var(--text-color);
+  --van-text-color-2: var(--text-secondary);
+  --van-text-color-3: var(--text-muted);
+  --van-background: var(--bg-color);
+  --van-background-2: var(--surface-color);
+  --van-border-color: var(--border-color);
+  --van-cell-font-size: 16px;
+  --van-cell-line-height: 24px;
+  --van-cell-vertical-padding: 13px;
+  --van-cell-horizontal-padding: 16px;
+  --van-button-border-radius: 12px;
+  --van-button-normal-height: 46px;
+  --van-button-small-height: 38px;
+  --van-nav-bar-height: 48px;
+  --van-nav-bar-title-font-size: 17px;
+  --van-tabbar-height: 58px;
+  --van-field-label-color: var(--text-color);
+  --van-field-input-text-color: var(--text-color);
+  --van-cell-group-inset-radius: 14px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-color);
+  background-color: var(--bg-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  touch-action: manipulation;
+}
+
+body,
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.page-container {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 24px;
+  background:
+    linear-gradient(180deg, rgba(36, 84, 214, 0.08) 0, rgba(245, 247, 251, 0) 210px),
+    var(--bg-color);
+  overflow-x: hidden;
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-color);
+}
+
+.app-shell--tabbar .page-container {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.app-tabbar {
+  border-top: 1px solid rgba(23, 32, 51, 0.08);
+  box-shadow: 0 -10px 30px rgba(23, 32, 51, 0.08);
+}
+
+.van-nav-bar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(23, 32, 51, 0.06);
+}
+
+.van-nav-bar__title {
+  font-weight: 700;
+}
+
+.van-cell-group--inset {
+  margin-right: 14px;
+  margin-left: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 32, 51, 0.06);
+  box-shadow: var(--shadow-sm);
+}
+
+.van-button {
+  font-weight: 650;
+}
+
+.van-button--small {
+  min-width: 44px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.van-tag {
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  line-height: 24px;
+}
+
+.van-field__control {
+  min-height: 24px;
+}
+
+.van-tabbar-item {
+  min-width: 44px;
+}
+
+.van-toast.van-popup {
+  width: var(--van-toast-default-width, 88px) !important;
+  max-width: var(--van-toast-max-width, 70%) !important;
+  min-height: var(--van-toast-default-min-height, 88px) !important;
+  padding: var(--van-toast-default-padding, 16px) !important;
+  color: var(--van-toast-text-color, #fff) !important;
+  background: var(--van-toast-background, rgba(0, 0, 0, 0.7)) !important;
+  border: 0 !important;
+  border-radius: var(--van-toast-radius, 8px) !important;
+  box-shadow: none !important;
+}
+
+.van-toast--text.van-popup,
+.van-toast--html.van-popup {
+  width: fit-content !important;
+  min-width: var(--van-toast-text-min-width, 96px) !important;
+  min-height: 0 !important;
+  padding: var(--van-toast-text-padding, 8px 12px) !important;
+}
+
+.van-toast__text,
+.van-toast__icon,
+.van-toast__loading {
+  color: inherit !important;
+}
+
+.mobile-section {
+  padding: 16px 14px 0;
+}
+
+.surface-card {
+  background: var(--surface-color);
+  border: 1px solid rgba(23, 32, 51, 0.06);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.touch-card {
+  min-height: 58px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.touch-card:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

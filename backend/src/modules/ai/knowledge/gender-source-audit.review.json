@@ -1,0 +1,136 @@
+{
+  "version": "gender-source-audit-2026-06-14-v1",
+  "status": "待审素材库，不直接作为推荐规则",
+  "sourceFiles": [
+    {
+      "id": "source-pdf-gender-priority",
+      "type": "pdf",
+      "path": "D:/work/college_preference/25嗨写志愿高报资料汇总/25嗨写志愿高考填报相关文件汇总/高考志愿填报资料汇总（网络分享版）/各分数段男生女生优先考虑的专业.pdf",
+      "auditConclusion": "不直接采用。文件可作为经验素材，但缺少权威来源、统计口径、样本年份和中国招生合规边界说明。"
+    },
+    {
+      "id": "source-docx-hot-majors",
+      "type": "docx",
+      "path": "D:/work/college_preference/新数据/00、志愿填报必备资料/2025年高考志愿填报男生、女生十大热门专业分析报告.docx",
+      "auditConclusion": "不直接采用。涉及性别刻板表述和未经核验薪资区间，必须改写为能力、兴趣、课程基础、工作环境和官方限制维度。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "pdf-gender-priority-majors",
+      "sourceFileId": "source-pdf-gender-priority",
+      "claim": "按分数段列出男生/女生优先考虑的专业方向。",
+      "grade": "C-经验建议",
+      "adopted": false,
+      "reason": "缺少权威来源、统计口径和近年就业数据，不得进入排序、过滤或提示词硬规则。",
+      "allowedUse": "仅供人工二次核验时参考，不进入模型推荐链路。"
+    },
+    {
+      "id": "docx-gender-personality-claims",
+      "sourceFileId": "source-docx-hot-majors",
+      "claim": "用男生逻辑思维/动手能力更强、女生细腻耐心等解释专业适配。",
+      "grade": "D-不采用",
+      "adopted": false,
+      "reason": "以性别特质替代能力、兴趣和环境评估，存在刻板化风险。",
+      "allowedUse": "不得保留原表述；如需表达，改写为数学/物理/沟通/耐心/体力/工作环境等中性维度。",
+      "localEvidenceFactIds": [
+        "women-rights-admission-employment-boundary"
+      ],
+      "evidenceLinks": [
+        "https://www.spp.gov.cn/spp/fl/202210/t20221030_591251.shtml"
+      ]
+    },
+    {
+      "id": "docx-salary-ranges",
+      "sourceFileId": "source-docx-hot-majors",
+      "claim": "多个专业给出年薪10万-80万等薪资区间。",
+      "grade": "D-不采用",
+      "adopted": false,
+      "reason": "未标注样本、地区、毕业年限和统计来源，未经权威就业数据核验前不得进入报告。"
+    },
+    {
+      "id": "official-gender-admission-restrictions",
+      "claim": "只招男、只招女、军警司法航海定向士官、身高体检政审等官方限制。",
+      "grade": "A-硬规则",
+      "adopted": true,
+      "allowedUse": "可用于过滤、红灯、强提醒；最终以招生计划、高校招生章程、体检要求为准。",
+      "localEvidenceFactIds": [
+        "admission-no-general-gender-ratio-2025",
+        "physical-exam-guidance-boundary",
+        "women-rights-admission-employment-boundary"
+      ],
+      "evidenceLinks": [
+        "https://gaokao.chsi.com.cn/gkxx/zcdh/202502/20250219/2293352757-9.html",
+        "https://gaokao.chsi.com.cn/gkxx/zcdh/200702/20070228/754576.html",
+        "https://www.spp.gov.cn/spp/fl/202210/t20221030_591251.shtml"
+      ]
+    },
+    {
+      "id": "official-no-general-gender-ratio",
+      "claim": "除军事、国防、公共安全等特殊院校专业外，高校不得规定男女生录取比例。",
+      "grade": "A-硬规则",
+      "adopted": true,
+      "allowedUse": "约束系统不得把普通专业做成性别硬筛或性别录取比例判断。",
+      "localEvidenceFactIds": [
+        "admission-no-general-gender-ratio-2025"
+      ],
+      "evidenceLinks": [
+        "https://gaokao.chsi.com.cn/gkxx/zcdh/202502/20250219/2293352757-9.html"
+      ]
+    },
+    {
+      "id": "women-stem-policy-support",
+      "claim": "支持有意愿的女生报考理工类院校、发展女性科技人才。",
+      "grade": "B-现实趋势",
+      "adopted": true,
+      "allowedUse": "女生选择理工、信息、电子、电气等方向时只做低权重正向解释：不因性别降权，仍以兴趣、数理基础和职业环境为准。",
+      "localEvidenceFactIds": [
+        "women-stem-policy-support"
+      ],
+      "evidenceLinks": [
+        "https://www.mee.gov.cn/zcwj/gwywj/202109/t20210927_954260.shtml"
+      ]
+    },
+    {
+      "id": "male-teacher-structure-demand",
+      "claim": "部分地区曾试点小学、幼儿师范男生培养，服务基础教育教师队伍性别结构优化。",
+      "grade": "C-经验建议",
+      "adopted": true,
+      "allowedUse": "男生报考小学教育、学前教育、师范类时只做低权重提示；必须核验本省是否有专项政策，不作为普通招生硬优势。",
+      "localEvidenceFactIds": [
+        "male-teacher-structure-demand"
+      ],
+      "evidenceLinks": [
+        "https://www.moe.gov.cn/jyb_xxgk/xxgk_jyta/jyta_jiaoshisi/201901/t20190103_365824.html"
+      ]
+    },
+    {
+      "id": "nursing-service-demand",
+      "claim": "护理服务供给、老年护理、基层护理有持续发展需求。",
+      "grade": "B-现实趋势",
+      "adopted": true,
+      "allowedUse": "护理类专业只做行业需求解释，不做女生更适合或男生不适合的性别判断。",
+      "localEvidenceFactIds": [
+        "nursing-service-demand"
+      ],
+      "evidenceLinks": [
+        "https://www.nhc.gov.cn/yzygj/c100068/202205/5c2dc667011449428655582e19a6c9bd.shtml"
+      ]
+    },
+    {
+      "id": "female-labor-protection-heavy-work",
+      "claim": "矿山井下、第四级体力劳动强度等属于女职工禁忌劳动范围；地矿、矿业、航海、轮机等需结合培养实习和职业环境核验。",
+      "grade": "A-硬规则",
+      "adopted": true,
+      "allowedUse": "女生报考地矿、采矿、航海、轮机等方向时生成重点核验提示；不能简单排除，最终以当年招生章程和培养安排为准。",
+      "localEvidenceFactIds": [
+        "female-labor-protection-heavy-work",
+        "physical-exam-guidance-boundary"
+      ],
+      "evidenceLinks": [
+        "https://www.mee.gov.cn/zcwj/gwywj/202001/t20200114_759336.shtml",
+        "https://static.qspfw.moe.gov.cn/xf2017/news/2017092201.html"
+      ]
+    }
+  ]
+}
