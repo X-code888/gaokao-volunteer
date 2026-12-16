@@ -31,3 +31,5 @@ frontend/public/customer-service/
 *.mp4
 *.webm
 *.wav
+__pycache__/
+!analytics/metrics.sql

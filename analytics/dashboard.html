@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>涨学分 · 招生数据观察</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152d42;background:#f2f6fa;font:15px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+nav,header,.row,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{background:#112c41;color:white;padding:15px max(4%,(100vw - 1240px)/2);flex-wrap:wrap}nav strong{font-size:18px}nav strong:before{content:'▥';font-size:23px;color:#65dfc9;margin-right:10px}a{color:#187666;text-decoration:none}nav a{color:#c9dbe7;margin-left:18px}a:hover{text-decoration:underline}
+main{max-width:1280px;margin:auto;padding:24px 20px}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:1px}h2{font-size:18px}small,.sub,footer{font-size:13px;color:#566e81}
+button,select,input,summary{font:inherit;cursor:pointer;border:1px solid #d6dfe7;background:#fff;color:#244258;border-radius:8px;padding:8px 13px}input{cursor:text;min-width:130px;width:185px}button:hover,select:hover{border-color:#138477}button:disabled{opacity:.45;cursor:default}
+.green,button[aria-pressed=true]{color:#fff;background:#08796c;border-color:#08796c}label{display:flex;align-items:center;gap:8px;font-size:14px}
+section,.cards>div,details{border-radius:14px;padding:20px 23px;background:white;border:1px solid #dae4ec;min-width:0}
+.cards,.panels{display:grid;gap:16px;margin-top:18px}.cards{grid-template-columns:repeat(4,1fr)}.cards b{display:block;font:700 34px/1.45 Arial;color:#112e46}.cards label{color:#435d71}.cards>div:first-child{background:#10384c;color:#fff}.cards>div:first-child *{color:white}.cards>div:first-child small{color:#aff0df}
+.panels{grid-template-columns:1.16fr 1fr}.bars{margin-top:15px;display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(88px,36%) auto 66px;gap:10px;align-items:center;font-size:14px;padding:3px 0}.bar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bar i{display:block;height:13px;border-radius:4px;background:#e9f1f6}.bar em{display:block;height:100%;border-radius:4px;background:#1b9c89}.bar b{text-align:right}
+.alert{margin-top:10px;padding:11px 14px;border-radius:9px;background:#fff4e5;color:#894819;font-size:14px}.ok{background:#e4f7f2;color:#116257}.chart{width:100%;height:173px;display:block}.tools{justify-content:flex-start;flex-wrap:wrap}.tools button,.tools select{font-size:14px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;margin:14px 0;font-size:14px}td,th{padding:10px;border-bottom:1px solid #e4ecf2;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{background:#f4f7fb;color:#536b80;font-weight:500}.warn{color:#a54200}tr:hover{background:#f5fcfa}
+#list,details{margin-top:16px}details{padding:10px 20px}summary{border:none;font-weight:600;padding-left:0}footer{padding:20px 0}#blurb{margin:12px 0 0;color:#346070}#view .row{margin-bottom:8px}
+@media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}header,.row{flex-wrap:wrap}.cards b{font-size:26px}main{padding:16px 12px}.cards,.panels{gap:10px}section,.cards>div{padding:14px}nav a{margin:0 15px 0 0}.tools{gap:7px}h1{font-size:23px}.tools select,.tools button,input{padding:7px 9px}.bar{font-size:13px}}
+@media print{nav,.tools,button,#pager{display:none}body{background:white}section,.cards{break-inside:avoid}main{padding:0}.cards>div:first-child *{color:black!important}}
+</style></head><body>
+<nav><strong>涨学分　/　招生数据观察</strong><div><a href="https://github.com/xueyuxin8888/gaokao-volunteer">项目源码 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/releases/tag/portfolio-v1">演示视频 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/blob/main/docs/national-data.md">数据说明 ↗</a></div></nav>
+<main>
+<header><div><h1 id="title">2026 年招生计划</h1><div class="sub">26 个地区 · 773,208 条计划记录　 /　数据快照 2026-12-16</div></div>
+<div class="tools"><label>报考地区<select id="region"></select></label><label>复核阈值<select id="threshold"><option>5%</option><option>10%</option><option selected>20%</option><option>30%</option><option>50%</option></select></label>
+<button onclick="window.print()">打印</button><button class="green" id="export">导出明细 CSV</button></div></header>
+<div class="cards" id="cards"></div>
+<div class="panels">
+<section><div class="row"><h2 id="rank">计划人数前八</h2><div class="tools"><button id="school">院校</button><button id="major">专业</button></div></div>
+<p class="sub">按已知计划人数汇总 · 单位为人</p><div id="bars" class="bars"></div></section>
+<section id="view"><div class="row"><h2>历史专业录取记录</h2><small>单位为条</small></div>
+<div id="chart"></div><p class="sub">仅反映数据收录量变化，不能据此推算录取人数。</p>
+<div class="alert" id="status" role="status"></div></section></div>
+<section id="list"><div class="row"><h2 id="heading">院校明细</h2><div class="tools"><input id="search" type="search" aria-label="检索明细" placeholder="搜索名称"><select id="sort" aria-label="排序"><option value="2">计划人数从高到低</option><option value="1">记录数从高到低</option><option value="3">缺位次条数从高到低</option><option value="4">缺失率从高到低</option></select><button aria-pressed="false" id="filter">仅看待复核</button></div></div>
+<p id="blurb"></p><div class="tablewrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div class="row" id="pager"><small id="page"></small><div class="tools"><button id="prev">上一页</button><button id="next">下一页</button></div></div></section>
+<details><summary>计算方法与复核步骤</summary>
+<p>按招生计划的报考地区分组。每行计一条记录，计划人数仅加总正值，缺报或非正的人数不参与加总。院校与专业分别按原始名称合并，跨批次和科类汇总，同名条目可能合并。切换地区或维度会重置搜索与筛选。</p>
+<p>缺失率 = 参考位次为空或非正的计划记录数 ÷ 对应计划记录总数。达到阈值时提示复核，比较使用未舍入值。先查新设专业、代码调整与历史数据覆盖，再考虑补录。待复核不代表院校有误或考生录取风险高。</p>
+<p>图表展示整个地区。明细与 CSV 使用当前检索条件，导出含所有匹配行。打印只含当前页。静态数据不含考生档案，判断由本地规则计算。具体要求以当年招生章程为准。</p></details>
+<footer>涨学分 · 公开数据快照　 /　 <a href="https://github.com/xueyuxin8888/gaokao-volunteer/tree/main/analytics">查看 Python 和 SQL 计算过程</a></footer>
+</main><script>
+const data=/*DATA*/{};
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),pct=x=>(100*x).toFixed(2)+'%';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let schools=true, current=0, flagged=false, rows=[], headers=[];
+const size=10, cutoff=()=>parseInt($('threshold').value)/100, ratio=r=>r[3]/r[1];
+const area=()=>$('region').value;
+for (const p of Object.keys(data)) $('region').add(new Option(p,p));
+$('region').value='江苏';
+function render(){
+ const d=data[area()],rate=d.missing/d.n;
+ $('title').textContent=area()+' · 2026 年招生计划';
+ const cards=[['计划记录',num(d.n),'覆盖 '+num(d.majors)+' 个专业名称'],['已知计划人数',num(d.seats),num(d.unknown)+' 条未提供正数人数'],['招生院校',num(d.schools),'按院校名称去重'],['参考位次缺失率',pct(rate),num(d.missing)+' 条缺少有效参考位次']];
+ $('cards').innerHTML=cards.map(([name,n,hint])=>'<div><label>'+name+'</label><b>'+n+'</b><small>'+hint+'</small></div>').join('');
+ $('status').className='alert '+(rate>=cutoff()?'':'ok');
+ $('status').textContent=(rate>=cutoff()?'需复核':'未达复核阈值')+' · 本地区缺失率 '+pct(rate)+'，阈值 '+$('threshold').value+'。'+(rate>=cutoff()?'先检查新增专业与历史覆盖，再核对专业代码。':'单个院校或专业仍可能超过阈值。');
+ const max=Math.max(...d.years);
+ $('chart').innerHTML='<svg class="chart" viewBox="0 0 450 170" role="img" aria-label="2022 至 2025 年历史记录数 '+d.years.join('、')+'">'+d.years.map((n,i)=>{
+ const h=100*n/max,x=58+i*111;
+ return '<rect x="'+(x-29)+'" y="'+(136-h)+'" width="58" height="'+h+'" rx="4" fill="'+(i===3?'#1965a7':'#a7cbe7')+'"/><g text-anchor="middle" fill="#183c58" font-size="15"><text x="'+x+'" y="'+(127-h)+'">'+num(n)+'</text><text x="'+x+'" y="158">'+(2022+i)+'</text></g>'}).join('')+'</svg>';
+ const label=schools?'院校':'专业';
+ $('school').setAttribute('aria-pressed',schools);$('major').setAttribute('aria-pressed',!schools);
+ $('heading').textContent=label+'明细';$('filter').setAttribute('aria-pressed',flagged);
+ const all=d[schools?'universities':'subjects'];
+ const top=[...all].sort((a,b)=>b[2]-a[2]).slice(0,8);
+ $('bars').innerHTML=top.map(([name,n,seats])=>'<div class="bar"><span title="'+esc(name)+'">'+esc(name)+'</span><i><em style="width:'+100*seats/Math.max(1,top[0][2])+'%"></em></i><b>'+num(seats)+'</b></div>').join('');
+ const q=$('search').value.trim().toLowerCase(),key=Number($('sort').value);
+ const get=r=>key===4?ratio(r):r[key];
+ rows=all.filter(r=>String(r[0]).toLowerCase().includes(q)&&(!flagged||ratio(r)>=cutoff())).sort((a,b)=>get(b)-get(a)||b[1]-a[1]);
+ headers=[label+'名称','计划记录','已知计划人数','缺参考位次','缺失率','复核状态'];
+ $('head').innerHTML='<tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+ $('blurb').textContent='共 '+num(rows.length)+' 项匹配，其中 '+num(rows.filter(r=>ratio(r)>=cutoff()).length)+' 项达到复核阈值。建议按缺位次条数排序，优先检查影响范围大的项目。';
+ current=0;page();
+}
+function values(r){return [...r,pct(ratio(r)),ratio(r)>=cutoff()?'待复核':'未触发']}
+function page(){
+ const pages=Math.max(1,Math.ceil(rows.length/size));
+ $('body').innerHTML=rows.slice(current*size,(current+1)*size).map(r=>'<tr>'+values(r).map((v,i)=>'<td class="'+(i===5&&ratio(r)>=cutoff()?'warn':'')+'">'+esc(typeof v==='number'?num(v):v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">没有符合条件的记录，请调整筛选。</td></tr>';
+ $('page').textContent='第 '+(current+1)+' / '+pages+' 页';$('prev').disabled=current===0;$('next').disabled=current+1>=pages;$('export').disabled=!rows.length;
+}
+function reset(){flagged=false;$('search').value='';$('sort').value='2';render()}
+$('school').onclick=()=>{schools=true;reset()};$('major').onclick=()=>{schools=false;reset()};
+$('region').onchange=reset;$('threshold').onchange=$('sort').onchange=$('search').oninput=render;
+$('prev').onclick=()=>{current--;page()};$('next').onclick=()=>{current++;page()};
+$('filter').onclick=()=>{flagged=!flagged;render()};
+$('export').onclick=()=>{
+ const quote=v=>'"'+String(v).replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+ const csv=[['报考地区','计划年','阈值',...headers],...rows.map(r=>[area(),2026,$('threshold').value,...values(r)])].map(row=>row.map(quote).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=area()+'-2026-'+headers[0].slice(0,2)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+render();
+</script></body></html>
