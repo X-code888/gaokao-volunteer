@@ -1,0 +1,81 @@
+{
+  "file": "gaokao-national-20261216.jsonl.gz",
+  "sha256": "97ac68341b0dfedc1392a5ea51c4a9b488f21abc2f10490ef43304d4db350e5a",
+  "tables": [
+    {
+      "name": "provinces",
+      "rows": 31,
+      "columns": "id code name shortName examMode subjectSetup subjectTypes volunteerMode needAdjustment undergraduateVolunteers juniorCollegeVolunteers"
+    },
+    {
+      "name": "colleges",
+      "rows": 2875,
+      "columns": "id code name shortName provinceId province city type nature level is985 is211 isDoubleFirstClass employmentRate postgradRate satisfaction rankScore updatedAt"
+    },
+    {
+      "name": "majors",
+      "rows": 8606,
+      "columns": "id code name categoryCode category doorCode door degree duration isSpecial isNationalKey averageSalary salaryMin salaryMax employmentRate satisfaction categoryMultiplier"
+    },
+    {
+      "name": "college_majors",
+      "rows": 126086,
+      "columns": "id collegeId majorId isSpecial isNationalKey ranking"
+    },
+    {
+      "name": "college_major_satisfaction",
+      "rows": 49469,
+      "columns": "id collegeName majorName overallScore overallVotes employmentScore employmentVotes teachingScore teachingVotes facilityScore facilityVotes"
+    },
+    {
+      "name": "province_batch_mappings",
+      "rows": 691,
+      "columns": "id province rawBatchName batchCategory sampleCount"
+    },
+    {
+      "name": "score_rank",
+      "rows": 114370,
+      "columns": "id provinceId province year subjectType score sameScoreCount totalRank"
+    },
+    {
+      "name": "college_admission_scores",
+      "rows": 529537,
+      "columns": "id collegeId collegeName year provinceId province batch rawBatchName batchCategory genderRequirement subjectType minScore minRank avgScore maxScore planCount enrolledCount chineseScore mathScore englishScore comprehensiveScore updatedAt"
+    },
+    {
+      "name": "major_groups",
+      "rows": 136831,
+      "columns": "id year province collegeCode collegeName groupCode groupName selectionRequirement subjectType batch rawBatchName batchCategory genderRequirement planCount minScore minRank avgScore maxScore updatedAt planYear referenceYear referenceScore referenceRank referenceAvgScore referenceMaxScore referenceEnrolledCount"
+    },
+    {
+      "name": "group_majors",
+      "rows": 536152,
+      "columns": "id groupId majorCode majorName selectionReq planCount duration tuitionFee"
+    },
+    {
+      "name": "major_admission_scores",
+      "rows": 3296332,
+      "columns": "id collegeId collegeName majorId majorName year provinceId province batch rawBatchName batchCategory genderRequirement subjectType majorGroup minScore minRank avgScore maxScore planCount enrolledCount sourceCollegeCode sourceMajorCode sourceCollegeGroupCode sourceMajorGroupCode selectionRequirement planCategory duration tuitionFee admissionCategory planYear referenceYear referenceScore referenceRank referenceAvgScore referenceMaxScore referenceEnrolledCount"
+    },
+    {
+      "name": "recommendation_rank_index",
+      "rows": 2411292,
+      "columns": "id optionHash province admissionCategory subjectType applicationLevel batchCategory genderRequirement collegeId collegeName majorId majorName rawBatchName sourceCollegeCode sourceMajorCode sourceCollegeGroupCode sourceMajorGroupCode selectionRequirement planCount avgRank avgScore strictestRank yearData yearCount latestYear"
+    },
+    {
+      "name": "recommendation_major_group_index",
+      "rows": 273232,
+      "columns": "id optionHash province admissionCategory subjectType applicationLevel batchCategory genderRequirement collegeName majorGroup groupDisplayName rawBatchName selectionRequirement sourceCollegeCode sourceMajorGroupCode planCount avgRank avgScore strictestRank yearData yearCount latestYear majorList majorCount"
+    },
+    {
+      "name": "recommendation_rank_index_coverage",
+      "rows": 3492,
+      "columns": "id province admissionCategory subjectType applicationLevel batchCategory genderRequirement sourceRows indexedRows rebuiltAt"
+    },
+    {
+      "name": "recommendation_major_group_index_coverage",
+      "rows": 3492,
+      "columns": "id province admissionCategory subjectType applicationLevel batchCategory genderRequirement sourceRows indexedRows rebuiltAt"
+    }
+  ]
+}

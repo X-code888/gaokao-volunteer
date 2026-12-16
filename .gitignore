@@ -15,6 +15,7 @@ coverage/
 !backend/prisma/migrations/**/migration.sql
 !backend/demo/schema.sql
 *.zip
+*.jsonl.gz
 *.tar*
 *.bak*
 *.orig

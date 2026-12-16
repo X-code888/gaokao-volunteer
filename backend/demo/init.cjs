@@ -1,4 +1,4 @@
-// Builds a fresh local demo only. No production data or outbound messages.
+// Builds a fresh local demo from the Jiangsu sample or a verified public archive.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -11,6 +11,8 @@ const random = () => crypto.randomBytes(32).toString('hex');
 
 async function main() {
   if (process.env.NODE_ENV === 'production') throw Error('禁止在生产环境运行');
+  const nationalFile = process.env.DEMO_NATIONAL_FILE;
+  if (nationalFile) await require('./national.cjs').verify(nationalFile);
   if (!fs.existsSync(here)) {
     const names = ['JWT_SECRET','SCORE_PROFILE_HMAC_SECRET','ADMIN_OPERATION_SECRET','DEMO_PASSWORD'];
     const config = ['DATABASE_URL=' + (process.env.DEMO_DATABASE_URL || ''), 'AI_PROVIDER=mock',
@@ -38,12 +40,18 @@ async function main() {
     await db.beginTransaction();
     const now = new Date();
     const province = '江苏', subjectType='物理类', applicationLevel='本科';
-    const provinceId=await add('provinces',{code:'32',name:province,examMode:'3+1+2'});
     const userId = await add('users',{phone:'19900000000',nickname:'演示考生',role:'user',
       password:await bcrypt.hash(config.DEMO_PASSWORD,10),updatedAt:now,termsAcceptedAt:now});
     await add('score_access_passes',{publicId:'demo-only',userId,source:'admin_free',status:'active',reason:'本地演示权益'});
     for (const item of require('../../data/holland_questions.json').questions)
       await add('holland_questions',{text:item.text,type:item.type,order:item.id,reverse:!!item.reverse});
+    if (nationalFile) {
+      await require('./national.cjs').load(db, nationalFile);
+      await db.commit();
+      console.log('全国公开数据导入完成。测试账号 19900000000，密码见本机 backend/.env 的 DEMO_PASSWORD。');
+      return;
+    }
+    const provinceId=await add('provinces',{code:'32',name:province,examMode:'3+1+2'});
     const {groups, plans, colleges, majors, scores} = require('./jiangsu.json');
     const track = {province, subjectType, applicationLevel, admissionCategory:'普通类', batchCategory:'regular', genderRequirement:'unknown'};
     for (const row of scores) await add('score_rank',{provinceId, province, subjectType, year:2025, ...row});
