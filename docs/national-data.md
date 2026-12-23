@@ -1,6 +1,6 @@
 # 全国招生数据使用指南
 
-[下载主包](https://github.com/xueyuxin8888/gaokao-volunteer/releases/download/data-20261216/gaokao-national-20261216.jsonl.gz) · [下载分省补充包](https://github.com/xueyuxin8888/gaokao-volunteer/releases/download/data-20261216/gaokao-plans-2026-supplement.jsonl.gz) · [校验文件](https://github.com/xueyuxin8888/gaokao-volunteer/releases/download/data-20261216/SHA256SUMS.txt) · [返回项目首页](../README.md)
+[下载主包](https://github.com/X-code888/gaokao-volunteer/releases/download/data-20261216/gaokao-national-20261216.jsonl.gz) · [下载分省补充包](https://github.com/X-code888/gaokao-volunteer/releases/download/data-20261216/gaokao-plans-2026-supplement.jsonl.gz) · [校验文件](https://github.com/X-code888/gaokao-volunteer/releases/download/data-20261216/SHA256SUMS.txt) · [返回项目首页](../README.md)
 
 **想运行系统只需下载主包。** 主包约 271 MiB，适合研究往年录取、对照当年计划和在本机体验推荐。补充包约 67 MiB，适合直接分析分省字段。两包部分重合，切勿把行数相加当作独立计划总数。
 

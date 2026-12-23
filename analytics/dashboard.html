@@ -17,7 +17,7 @@ section,.cards>div,details{border-radius:14px;padding:20px 23px;background:white
 @media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}header,.row{flex-wrap:wrap}.cards b{font-size:26px}main{padding:16px 12px}.cards,.panels{gap:10px}section,.cards>div{padding:14px}nav a{margin:0 15px 0 0}.tools{gap:7px}h1{font-size:23px}.tools select,.tools button,input{padding:7px 9px}.bar{font-size:13px}}
 @media print{nav,.tools,button,#pager{display:none}body{background:white}section,.cards{break-inside:avoid}main{padding:0}.cards>div:first-child *{color:black!important}}
 </style></head><body>
-<nav><strong>涨学分　/　招生数据观察</strong><div><a href="https://github.com/xueyuxin8888/gaokao-volunteer">项目源码 ↗</a><a href="https://xueyuxin8888.github.io/gaokao-volunteer/demo.mp4">演示视频 ↗</a><a href="https://xueyuxin8888.github.io/gaokao-volunteer/portfolio.pdf">一页介绍 ↗</a><a href="https://github.com/xueyuxin8888/gaokao-volunteer/blob/main/docs/national-data.md">数据说明 ↗</a></div></nav>
+<nav><strong>涨学分　/　招生数据观察</strong><div><a href="https://github.com/X-code888/gaokao-volunteer">项目源码 ↗</a><a href="https://x-code888.github.io/gaokao-volunteer/demo.mp4">演示视频 ↗</a><a href="https://x-code888.github.io/gaokao-volunteer/portfolio.pdf">一页介绍 ↗</a><a href="https://github.com/X-code888/gaokao-volunteer/blob/main/docs/national-data.md">数据说明 ↗</a></div></nav>
 <main>
 <header><div><h1 id="title">2026 年招生计划</h1><div class="sub">26 个地区 · 773,208 条计划记录　 /　数据快照 2026-12-16</div></div>
 <div class="tools"><label>报考地区<select id="region"></select></label><label>复核阈值<select id="threshold"><option>5%</option><option>10%</option><option selected>20%</option><option>30%</option><option>50%</option></select></label>
@@ -36,7 +36,7 @@ section,.cards>div,details{border-radius:14px;padding:20px 23px;background:white
 <p>按招生计划的报考地区分组。每行计一条记录，计划人数仅加总正值，缺报或非正的人数不参与加总。院校与专业分别按原始名称合并，跨批次和科类汇总，同名条目可能合并。切换地区或维度会重置搜索与筛选。</p>
 <p>缺失率 = 参考位次为空或非正的计划记录数 ÷ 对应计划记录总数。达到阈值时提示复核，比较使用未舍入值。先查新设专业、代码调整与历史数据覆盖，再考虑补录。待复核不代表院校有误或考生录取风险高。</p>
 <p>图表展示整个地区。明细与 CSV 使用当前检索条件，导出含所有匹配行。打印只含当前页。静态数据不含考生档案，判断由本地规则计算。具体要求以当年招生章程为准。</p></details>
-<footer>涨学分 · 公开数据快照　 /　 <a href="https://github.com/xueyuxin8888/gaokao-volunteer/tree/main/analytics">查看 Python 和 SQL 计算过程</a></footer>
+<footer>涨学分 · 公开数据快照　 /　 <a href="https://github.com/X-code888/gaokao-volunteer/tree/main/analytics">查看 Python 和 SQL 计算过程</a></footer>
 </main><script>
 const data=/*DATA*/{};
 const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),pct=x=>(100*x).toFixed(2)+'%';

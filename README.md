@@ -1,6 +1,6 @@
 # 涨学分 · 高考志愿填报系统
 
-[打开交互看板](https://xueyuxin8888.github.io/gaokao-volunteer/) · [观看 3 分 30 秒作品演示](https://xueyuxin8888.github.io/gaokao-volunteer/demo.mp4) · [一页项目介绍](docs/portfolio.pdf) · [下载离线看板与字幕](https://github.com/xueyuxin8888/gaokao-volunteer/releases/tag/portfolio-v1)
+[打开交互看板](https://x-code888.github.io/gaokao-volunteer/) · [观看 3 分 30 秒作品演示](https://x-code888.github.io/gaokao-volunteer/demo.mp4) · [一页项目介绍](docs/portfolio.pdf) · [下载离线看板与字幕](https://github.com/X-code888/gaokao-volunteer/releases/tag/portfolio-v1)
 
 ### 不安装软件，先试一次数据复核
 
@@ -14,7 +14,7 @@
 
 涨学分把考生位次、选科要求、同组专业和个人偏好放在一起，帮助考生、家长和升学规划老师比较选择，整理一份可以修改、复核、保存和导出的志愿表。
 
-[下载中文演示视频 · 4 分 41 秒](https://github.com/xueyuxin8888/gaokao-volunteer/releases/download/v1.0.0/gaokao-volunteer-demo.mp4) · [中文字幕](https://github.com/xueyuxin8888/gaokao-volunteer/releases/download/v1.0.0/gaokao-volunteer-demo.zh.srt) · [本地复现](#本地复现) · [源码导读](#源码导读)
+[下载中文演示视频 · 4 分 41 秒](https://github.com/X-code888/gaokao-volunteer/releases/download/v1.0.0/gaokao-volunteer-demo.mp4) · [中文字幕](https://github.com/X-code888/gaokao-volunteer/releases/download/v1.0.0/gaokao-volunteer-demo.zh.srt) · [本地复现](#本地复现) · [源码导读](#源码导读)
 
 **公开版提供江苏演示样本和全国招生数据包，考生和登录账号均为演示用途。** 无需短信、付费或模型密钥就能在本机查看推荐。生成真实 AI 报告和继续追问需要自行[配置模型](#启用真实模型)。
 
@@ -28,7 +28,7 @@
 
 ### 全国招生数据包
 
-[下载全国数据](https://github.com/xueyuxin8888/gaokao-volunteer/releases/tag/data-20261216) · [查询各地区覆盖范围、导入步骤和校验方法](docs/national-data.md)
+[下载全国数据](https://github.com/X-code888/gaokao-volunteer/releases/tag/data-20261216) · [查询各地区覆盖范围、导入步骤和校验方法](docs/national-data.md)
 
 2026 年 12 月 16 日整理的主包收录了 **2,875 所院校、8,606 个专业、252 万余条专业历史记录、773,208 条 2026 年计划**。专业历史记录涉及 31 个省级地区，2026 年计划涉及 26 个地区，一分一段表涉及 30 个地区。目录、录取记录和推荐索引的覆盖范围各有不同。
 
@@ -123,7 +123,7 @@
 ### 1. 拉取源码并创建空库
 
 ```bash
-git clone https://github.com/xueyuxin8888/gaokao-volunteer.git
+git clone https://github.com/X-code888/gaokao-volunteer.git
 cd gaokao-volunteer
 cd backend
 npm ci --ignore-scripts

@@ -1,6 +1,6 @@
 # 招生数据观察
 
-[查看快照报告](../docs/quality.md) · [下载数据主包](https://github.com/xueyuxin8888/gaokao-volunteer/releases/tag/data-20261216)
+[查看快照报告](../docs/quality.md) · [下载数据主包](https://github.com/X-code888/gaokao-volunteer/releases/tag/data-20261216)
 
 ## 从一次复核开始
 
